@@ -6,12 +6,23 @@ operation except network transport is real git (real SHA-1 objects, real merge/r
 cherry-pick). push/pull/fetch simulate the network by copying git objects directly
 between two in-browser repos, since browsers can't open raw sockets.
 
+## Current state (start here) - last updated 2026-10-03
+- On GitHub: https://github.com/YahyaTAQSI/the-way-of-git (branch `main`, tracks
+  `origin/main`). First commit `8d0ed24` contains the whole project.
+- Everything works: all 15 lessons, 3D stories, live History/Files views, phone layout.
+- `npm run check` passes: 186 tests, 100% statements/branches/functions/lines.
+- Run it: `npm install`, then `npm run dev`, then open http://localhost:5173.
+- Workflow for any change: edit, `npm run check`, look in the browser for visual changes,
+  then commit and push. Never add Co-Authored-By or Claude-Session lines to commits
+  (user rule). No em dashes and no code comments (user rules).
+- The user prefers being asked a quick question when a real choice comes up.
+
 ## Stack
 Vite + React 19 + TypeScript, react-router 8 (not react-router-dom), Tailwind v4 via
 `@tailwindcss/vite`, zustand, react-three-fiber + drei + three, isomorphic-git +
 @isomorphic-git/lightning-fs.
 
-## Status: working, one page fully verified live in browser
+## Early status (first session, kept for history)
 - Scaffolding, command interpreter, 3D graph, terminal UI: all built (~20 files).
 - Topics covered: intro, init, staging-and-commits, branching, merging, merge-conflicts,
   rebasing, cherry-pick, reset-and-revert, stash, remotes, push-pull-fetch, tags,
@@ -137,17 +148,22 @@ Bugs the coverage push found and fixed:
 - The sidebar logo was a NavLink, so on the home page it was announced as the current page.
 
 ## Next steps (pick up here)
-- All 15 3D stories and phone width (390px, tested with iframes) have been checked.
-  Phone: "Run next step" bar above the 3D view (lg:hidden), compact tabs, bigger file
-  cards in the Files view when there is one file per row (`cardScale`).
-- 3D labels use `scene3d/label.tsx` (each drei Text in its own Suspense) plus font preload
-  in `fonts.ts`. Before, the first Text suspended the whole canvas for seconds and clicks
-  on the story during that time were lost.
-- Browser automation tip: Chrome renders 0 fps when its window is hidden. Ask the user to
-  bring the window to the front before judging 3D animation.
+Ideas the user has not decided on yet. Ask before starting any of them.
+- Publish online so others can use it (GitHub Pages, Netlify or Vercel). Needs a SPA
+  fallback for react-router routes (for GitHub Pages: a 404.html copy of index.html, and
+  `base: '/the-way-of-git/'` in vite.config.ts).
+- Test in Safari, Firefox and on a real phone (only Chrome has been checked).
+- Phone: lesson 3D stories with three side-by-side platforms (staging, gitignore) are
+  small but readable. A vertical layout per story would fix it.
+- First load downloads about 1.6 MB of JavaScript (mostly three.js). Code-splitting the 3D
+  parts would speed up the first visit.
 - Known simplifications: cherry-pick and rebase cancel on conflict instead of stopping
   mid-way; reverting a merge commit is not supported.
 
-Two dev servers are left running from the debugging session (ports 5173 and 5174) -
-stop either with `netstat -ano | findstr :5173` / `:5174` then `taskkill /PID <pid> /F`
-if they're no longer needed, or just restart one fresh when you resume.
+## Tips for the next session
+- Chrome renders 0 fps when its window is hidden. Ask the user to bring the window to the
+  front before judging 3D animation in the browser.
+- The user's own browser may still hold sandbox data from before the bug fixes. "Start
+  over" on a lesson clears it. New visitors are not affected.
+- Dev server: `npm run dev` (port 5173). Old servers from earlier sessions can be found with
+  `netstat -ano | findstr :5173` and stopped with `taskkill /PID <pid> /F`.
