@@ -1,0 +1,153 @@
+# The Way of Git - Progress Notes
+
+Interactive docs site teaching git via a real in-browser git engine (isomorphic-git +
+lightning-fs) with a react-three-fiber 3D commit graph. Not a scripted fake: every
+operation except network transport is real git (real SHA-1 objects, real merge/rebase/
+cherry-pick). push/pull/fetch simulate the network by copying git objects directly
+between two in-browser repos, since browsers can't open raw sockets.
+
+## Stack
+Vite + React 19 + TypeScript, react-router 8 (not react-router-dom), Tailwind v4 via
+`@tailwindcss/vite`, zustand, react-three-fiber + drei + three, isomorphic-git +
+@isomorphic-git/lightning-fs.
+
+## Status: working, one page fully verified live in browser
+- Scaffolding, command interpreter, 3D graph, terminal UI: all built (~20 files).
+- Topics covered: intro, init, staging-and-commits, branching, merging, merge-conflicts,
+  rebasing, cherry-pick, reset-and-revert, stash, remotes, push-pull-fetch, tags,
+  gitignore, pull-requests.
+- `merging.tsx` is the only page fully exercised end-to-end in a live browser
+  (localhost:5174/merging): branch creation, fast-forward merge, branch divergence, and
+  a real three-way merge commit with two parents all confirmed correct in both the
+  terminal output and the 3D graph.
+- `npx tsc -b` and `npx oxlint src` both pass clean as of the last check.
+- Debug instrumentation (window globals in main.tsx, a stray console.error in
+  sandbox-store.ts) has been removed; main.tsx and sandbox-store.ts are clean.
+
+## Bugs found and fixed so far
+- `positional()` in `src/lib/git/commands.ts` was eating the branch name after `-b`/`-c`
+  (treated like `-m`'s argument). Fixed.
+- `git.commit()` needs `disallowEmpty: true` explicitly (isomorphic-git defaults to
+  allowing empty commits, real git CLI doesn't). Fixed in `sandbox.ts`.
+- Terminal `<input>` had `disabled={entry.busy}`, which force-blurs the input the
+  instant busy toggles true/false, breaking focus after every command. Removed; the
+  `run()` action's own busy check is the sole guard against double-submit.
+- `reset()`/`run()` in `sandbox-store.ts` lacked try/catch, so an uncaught error could
+  leave `busy: true` forever. Fixed.
+- `Sandbox.wipe()` must generate a brand-new LightningFS database name every time
+  (`git-sandbox:${id}:${Date.now()}`), never reuse the old name. LightningFS has no
+  `close()`, and `indexedDB.deleteDatabase()` silently no-ops while any old connection to
+  that name is open, so reusing the name leaves stale state after reset.
+- Buffer polyfill (`src/polyfills.ts`, imported first in `main.tsx`) is required for
+  isomorphic-git to run in the browser at all.
+- Duplicate `'git status'` entry and a React key-collision risk (using the raw command
+  string as `.map()` key) in `init.tsx`'s tryCommands array. Fixed.
+
+## Redesign (2026-10-03)
+Goal: make the site friendly for non-developers.
+- Warm light theme (cream bg, ink text, teal `accent`, coral `accent-2`), tokens in
+  `src/index.css`. Fonts: Fraunces (headings, Google Fonts) + Inter + JetBrains Mono.
+- `src/components/scene3d/`: shared 3D kit. `Animated` in `registry.tsx` lerps objects to
+  their target and records live positions in a per-canvas registry, so `Edge`, `Flag` and
+  `HeadPin` can follow commits as they move. `Stage` = canvas, lights, grid, shadow floor,
+  auto camera framing (`padding` prop: ~3.4 for scenes with flags, ~0.3 for zone scenes).
+- 3D text uses the bundled `@fontsource/inter` .woff files (`scene3d/fonts.ts`). Without
+  this, drei `Text` fetched a font from a CDN and the canvases stayed blank for seconds.
+  The latin subset has no glyphs like `…`, so keep 3D labels plain ASCII.
+- Live History view (`graph3d/commit-graph-canvas.tsx`): commits are snapshot blocks on a
+  table, branches are flags, HEAD is a "YOU ARE HERE" pin.
+- Live Files view (`areas3d/file-areas-canvas.tsx`): Your folder / Staging / Saved history
+  platforms with file cards, fed by `lib/git/files.ts` (statusMatrix + isIgnored). Store
+  entries now carry `files` and `initialized`.
+- 3D step-by-step story on every lesson: data in `lib/concepts.ts`, player in
+  `components/concept3d/concept-scene.tsx`. Objects with the same id animate between steps.
+- Topic page: analogy callout, story, explanation, numbered "Try it yourself" checklist,
+  next-lesson link, History/Files tabs. Intro page rebuilt (hero, three places, learning
+  path, glossary).
+- Fixed in `lib/git/graph.ts`: lanes were claimed in branch-name order, so a branch like
+  `feature-login` stole main's older commits (wrong colors). Now main/lane order goes first.
+- Verified live: branching, staging-and-commits, push-pull-fetch, merge-conflicts, stash
+  story scenes and the live History/Files views. Not yet checked visually: phone width,
+  and the remaining stories (init, merging, rebasing, cherry-pick, reset-and-revert,
+  remotes, pull-requests, tags, gitignore).
+- Note when testing with browser automation: Chrome throttles WebGL in a background tab,
+  so canvases can look blank until a frame is forced. That is not an app bug.
+
+## Bug sweep (2026-10-03, after the redesign)
+Every lesson's "Try it" script was re-run in the browser after these fixes and gives the
+right result.
+- Merges (and pull) never updated the working files: isomorphic-git `merge` only moves the
+  ref. A later `git add .` then silently deleted files from history. `performMerge()` in
+  `commands.ts` now refuses when tracked files are dirty, then force-checks-out the branch.
+- Merge conflicts: `MERGE_HEAD` is now written on conflict (`Sandbox.writeMergeHead`), and
+  `git commit` makes a real two-parent merge commit from it. Added `git merge --abort`.
+  The merge-conflicts lesson script never produced a conflict (branch-b was cut after
+  branch-a was merged). Fixed. Conflict markers say `main`, not `HEAD`.
+- `Sandbox.revParse()` understands `HEAD~1`, `name^`, short ids and tags. Used by reset,
+  revert, cherry-pick, rebase, log <ref>, tag <name> <commit>, checkout <commit>.
+- reset: `--mixed` now unstages (`git.resetIndex`), `--hard` force-checks-out. The reset
+  lesson now seeds 5 commits so soft/mixed/hard/revert all have room.
+- revert only undoes the target commit's own changes and refuses if a later commit touched
+  the same file (it used to roll every file back to the parent).
+- `git stash` crashed: no `user.name` in the repo config. `Sandbox.init()` and `stash()` now
+  call `ensureIdentity()`. `stash list` handles the array isomorphic-git returns.
+- Push now refuses when the remote has commits you don't have (`PushRejectedError` in
+  `transfer.ts`), like real git. `simulate-teammate-push` used to delete every other file
+  in the remote (it committed from an empty working dir). It now checks out first.
+- Persistence: the LightningFS db name is stored in localStorage (`git-sandbox-db:<id>`).
+  Before, a reload reopened the original pre-reset database. Remotes are stored in the
+  repo's git config and rebuilt by `getRemote()`, so they survive a reload too.
+- `git status` was rewritten: no more duplicate "Untracked" for staged new files, shows
+  deletions, and lists "Unmerged paths" during a conflict.
+- init, staging-and-commits and gitignore lessons now start from a plain folder
+  (`seedEmptyFolder`), matching their text and their first command, `git init`.
+- Pull requests page rebuilt in the new design with its 3D story.
+
+## Automated tests: 100% coverage (2026-10-03)
+`npm run check` = types + lint + all tests with coverage. It FAILS if statements, branches,
+functions or lines drop below 100% (`thresholds: { 100: true }` in `vitest.config.ts`).
+`npm test` runs tests + coverage only. About 11 s total. HTML report: `coverage/index.html`
+(git-ignored).
+- Two Vitest projects: `logic` (*.test.ts, Node) for the git engine, store and content, and
+  `ui` (*.test.tsx, jsdom) for React screens and 3D components.
+- 3D components run in `@react-three/test-renderer` (no GPU). `Stage` was split into the
+  `<Canvas>` wrapper and `StageScene` so the scene, camera framing and controls are testable.
+  Helpers: `src/test/three.ts`, `src/test/state-probe.tsx`.
+- `src/test/setup-ui.ts` mocks troika `preloadFont`, adds a controllable
+  `FakeResizeObserver` (`globalThis.FakeResizeObserver.instances.at(-1).resize(390)`) and
+  stubs `Element.scrollTo`.
+- Vitest clears mock call history before each test, so code that runs at import time must be
+  imported inside the test after `vi.resetModules()` (see the fonts test).
+- Racy-git gotcha: isomorphic-git decides "changed?" from size + mtime. Edits in the same
+  millisecond with the same length look unchanged, so tests must change file length.
+- Dead defensive branches were removed rather than tested around (casts like `as string`
+  where a value is guaranteed). If a new guard is genuinely reachable, add a test for it.
+
+Bugs the coverage push found and fixed:
+- `git add <deleted file>` failed; it now stages the deletion.
+- merge/rebase/revert/pull returned promises without `await` inside the command's
+  try/catch, so unexpected errors skipped the friendly error path.
+- Store `ensure()` could seed a lesson twice (React StrictMode runs effects twice), and a
+  failing seed left the sandbox "busy" forever. Now guarded, and errors show in the terminal.
+- Graph lane sorting used an asymmetric comparator, so `main` could lose lane 0
+  depending on sort order.
+- Commits made on a detached HEAD (and commits only a tag reaches) were missing from the
+  3D history or drawn on top of other commits. HEAD is now walked too and gets its own lane.
+  The HEAD pin sits low when the commit has no flags under it.
+- The sidebar logo was a NavLink, so on the home page it was announced as the current page.
+
+## Next steps (pick up here)
+- All 15 3D stories and phone width (390px, tested with iframes) have been checked.
+  Phone: "Run next step" bar above the 3D view (lg:hidden), compact tabs, bigger file
+  cards in the Files view when there is one file per row (`cardScale`).
+- 3D labels use `scene3d/label.tsx` (each drei Text in its own Suspense) plus font preload
+  in `fonts.ts`. Before, the first Text suspended the whole canvas for seconds and clicks
+  on the story during that time were lost.
+- Browser automation tip: Chrome renders 0 fps when its window is hidden. Ask the user to
+  bring the window to the front before judging 3D animation.
+- Known simplifications: cherry-pick and rebase cancel on conflict instead of stopping
+  mid-way; reverting a merge commit is not supported.
+
+Two dev servers are left running from the debugging session (ports 5173 and 5174) -
+stop either with `netstat -ano | findstr :5173` / `:5174` then `taskkill /PID <pid> /F`
+if they're no longer needed, or just restart one fresh when you resume.
