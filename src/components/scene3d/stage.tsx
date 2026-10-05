@@ -1,10 +1,13 @@
-import { Grid, OrbitControls } from '@react-three/drei'
+import { Environment, Grid, Lightformer, MeshReflectorMaterial, OrbitControls, Sparkles, Stars } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
 import type { ReactNode } from 'react'
-import { useEffect, useRef } from 'react'
-import { Vector3 } from 'three'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { CanvasTexture, SRGBColorSpace, Vector3 } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
-import { SCENE } from './palette'
+import { BadgeLayer } from './badge'
+import { BadgeContext, BadgeStore } from './badge-store'
+import { prefersReducedMotion, type ScenePalette, useScenePalette } from './palette'
 import { RegistryProvider } from './registry'
 
 export interface Bounds {
@@ -14,19 +17,19 @@ export interface Bounds {
   maxZ: number
 }
 
-const FOV = 40
+const FOV = 38
 const desiredTarget = new Vector3()
 const desiredCamera = new Vector3()
 
-function CameraFit({ bounds, tilt, padding }: { bounds: Bounds, tilt: number, padding: number }) {
+function CameraFit({ bounds, tilt, padding, headroom }: { bounds: Bounds, tilt: number, padding: number, headroom: number }) {
   const camera = useThree(state => state.camera)
   const controls = useThree(state => state.controls) as OrbitControlsImpl | null
   const size = useThree(state => state.size)
   const animating = useRef(0)
-  const key = `${bounds.minX}|${bounds.maxX}|${bounds.minZ}|${bounds.maxZ}|${size.width}|${size.height}`
+  const key = `${bounds.minX}|${bounds.maxX}|${bounds.minZ}|${bounds.maxZ}|${size.width}|${size.height}|${headroom}`
 
   useEffect(() => {
-    animating.current = 2
+    animating.current = 3
   }, [key])
 
   useFrame((_, delta) => {
@@ -39,13 +42,14 @@ function CameraFit({ bounds, tilt, padding }: { bounds: Bounds, tilt: number, pa
     const aspect = size.width / Math.max(size.height, 1)
     const viewSlope = 2 * Math.tan((FOV / 2) * (Math.PI / 180))
     const fitWidth = width / (viewSlope * aspect)
-    const fitHeight = (depth * Math.sin(tilt) + (padding > 1 ? 2.6 : 1) * Math.cos(tilt)) / viewSlope
+    const fitHeight = (depth * Math.sin(tilt) + ((padding > 1 ? 2.6 : 1) + headroom * 0.75) * Math.cos(tilt)) / viewSlope
     const distance = Math.max(fitWidth, fitHeight) * 1.02 + 0.6
     const cx = (bounds.minX + bounds.maxX) / 2 + padding * 0.1
     const cz = (bounds.minZ + bounds.maxZ) / 2
-    desiredTarget.set(cx, 0.9, cz)
-    desiredCamera.set(cx, 0.9 + distance * Math.sin(tilt), cz + distance * Math.cos(tilt))
-    const k = 1 - Math.exp(-5 * step)
+    const lift = 0.9 + headroom * 0.35
+    desiredTarget.set(cx, lift, cz)
+    desiredCamera.set(cx, lift + distance * Math.sin(tilt), cz + distance * Math.cos(tilt))
+    const k = 1 - Math.exp(-3.2 * step)
     controls.target.lerp(desiredTarget, k)
     camera.position.lerp(desiredCamera, k)
     controls.update()
@@ -54,62 +58,154 @@ function CameraFit({ bounds, tilt, padding }: { bounds: Bounds, tilt: number, pa
   return null
 }
 
-interface StageProps {
-  bounds: Bounds
-  tilt?: number
-  padding?: number
-  children: ReactNode
+function useSkyTexture(palette: ScenePalette) {
+  return useMemo(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 2
+    canvas.height = 256
+    const context = canvas.getContext('2d') as CanvasRenderingContext2D
+    const gradient = context.createLinearGradient(0, 0, 0, 256)
+    gradient.addColorStop(0, palette.skyTop)
+    gradient.addColorStop(1, palette.skyBottom)
+    context.fillStyle = gradient
+    context.fillRect(0, 0, 2, 256)
+    const texture = new CanvasTexture(canvas)
+    texture.colorSpace = SRGBColorSpace
+    return texture
+  }, [palette])
 }
 
-export function StageScene({ bounds, tilt = 0.85, padding = 3.4, children }: StageProps) {
-  const cx = (bounds.minX + bounds.maxX) / 2
-  const cz = (bounds.minZ + bounds.maxZ) / 2
+function LightWorld({ cx, cz }: { cx: number, cz: number }) {
   return (
     <>
-      <color attach="background" args={[SCENE.background]} />
-      <fog attach="fog" args={[SCENE.background, 28, 60]} />
-      <hemisphereLight args={['#ffffff', '#e8dcc4', 1.4]} />
+      <hemisphereLight args={['#ffffff', '#f2d9b8', 1.15]} />
       <directionalLight
-        position={[cx + 6, 12, cz + 8]}
-        intensity={1.6}
+        position={[cx + 7, 13, cz + 9]}
+        intensity={2.1}
+        color="#fff4e3"
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-18}
         shadow-camera-right={18}
         shadow-camera-top={18}
         shadow-camera-bottom={-18}
-        shadow-bias={-0.0005}
+        shadow-bias={-0.0004}
+        shadow-radius={6}
       />
-      <RegistryProvider>{children}</RegistryProvider>
+      <Environment resolution={128} frames={1}>
+        <Lightformer form="rect" intensity={2.2} position={[0, 6, 4]} scale={[12, 6, 1]} color="#ffffff" />
+        <Lightformer form="circle" intensity={1.4} position={[-6, 3, -2]} scale={4} color="#ffd7b8" />
+        <Lightformer form="circle" intensity={1.2} position={[6, 3, -2]} scale={4} color="#cfe6ff" />
+      </Environment>
+      <mesh position={[cx, -0.62, cz]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[90, 90]} />
+        <shadowMaterial opacity={0.13} />
+      </mesh>
+      <Sparkles position={[cx, 3, cz]} count={45} scale={[24, 8, 16]} size={3} speed={0.25} color="#ffffff" opacity={0.7} />
+    </>
+  )
+}
+
+function NightWorld({ cx, cz, reflective }: { cx: number, cz: number, reflective: boolean }) {
+  return (
+    <>
+      <ambientLight intensity={0.25} />
+      <directionalLight position={[cx + 5, 12, cz + 7]} intensity={0.7} color="#b8d4ff" />
+      <pointLight position={[cx - 6, 4, cz + 3]} intensity={30} color="#5ef2ff" distance={22} />
+      <pointLight position={[cx + 6, 4, cz - 3]} intensity={26} color="#ff4fd8" distance={22} />
+      <Environment resolution={128} frames={1}>
+        <Lightformer form="rect" intensity={3} position={[0, 6, 5]} scale={[10, 2, 1]} color="#5ef2ff" />
+        <Lightformer form="rect" intensity={2.5} position={[-6, 2, -4]} scale={[4, 6, 1]} color="#ff4fd8" />
+        <Lightformer form="ring" intensity={2} position={[6, 3, 2]} scale={3} color="#a77bff" />
+      </Environment>
+      {reflective
+        ? (
+            <mesh position={[cx, -0.62, cz]} rotation={[-Math.PI / 2, 0, 0]}>
+              <planeGeometry args={[90, 90]} />
+              <MeshReflectorMaterial
+                resolution={512}
+                blur={[320, 90]}
+                mixBlur={1}
+                mixStrength={2.4}
+                roughness={0.85}
+                depthScale={1}
+                minDepthThreshold={0.4}
+                maxDepthThreshold={1.4}
+                color="#05080f"
+                metalness={0.6}
+                mirror={0.5}
+              />
+            </mesh>
+          )
+        : (
+            <mesh position={[cx, -0.62, cz]} rotation={[-Math.PI / 2, 0, 0]}>
+              <planeGeometry args={[90, 90]} />
+              <meshStandardMaterial color="#05080f" roughness={0.6} metalness={0.4} />
+            </mesh>
+          )}
       <Grid
-        position={[cx, -0.42, cz]}
+        position={[cx, -0.6, cz]}
         args={[60, 60]}
-        cellSize={0.6}
-        cellThickness={0.6}
-        cellColor={SCENE.gridCell}
-        sectionSize={3}
+        cellSize={0.7}
+        cellThickness={0.5}
+        cellColor="#16304f"
+        sectionSize={3.5}
         sectionThickness={1}
-        sectionColor={SCENE.gridSection}
-        fadeDistance={34}
-        fadeStrength={1.5}
+        sectionColor="#1f6f8a"
+        fadeDistance={30}
+        fadeStrength={1.6}
         infiniteGrid
       />
-      <mesh position={[cx, -0.415, cz]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[80, 80]} />
-        <shadowMaterial opacity={0.12} />
-      </mesh>
+      <Stars radius={60} depth={30} count={1800} factor={3} saturation={0.6} fade speed={0.6} />
+      <Sparkles position={[cx, 3, cz]} count={60} scale={[24, 8, 16]} size={2.5} speed={0.3} color="#5ef2ff" opacity={0.8} />
+    </>
+  )
+}
+
+interface StageProps {
+  bounds: Bounds
+  tilt?: number
+  padding?: number
+  headroom?: number
+  children: ReactNode
+}
+
+export function StageScene({ bounds, tilt = 0.85, padding = 3.4, headroom = 0, children }: StageProps) {
+  const palette = useScenePalette()
+  const dark = palette.theme === 'dark'
+  const sky = useSkyTexture(palette)
+  const width = useThree(state => state.size.width)
+  const rich = width >= 600 && !prefersReducedMotion()
+  const cx = (bounds.minX + bounds.maxX) / 2
+  const cz = (bounds.minZ + bounds.maxZ) / 2
+  return (
+    <>
+      <primitive attach="background" object={sky} />
+      <fog attach="fog" args={[palette.fog, 26, 70]} />
+      {dark ? <NightWorld cx={cx} cz={cz} reflective={rich} /> : <LightWorld cx={cx} cz={cz} />}
+      <RegistryProvider>{children}</RegistryProvider>
       <OrbitControls makeDefault enableDamping maxPolarAngle={Math.PI / 2.15} minDistance={3} maxDistance={40} />
-      <CameraFit bounds={bounds} tilt={tilt} padding={padding} />
+      <CameraFit bounds={bounds} tilt={tilt} padding={padding} headroom={headroom} />
+      <EffectComposer multisampling={rich ? 4 : 0}>
+        <Bloom mipmapBlur intensity={dark ? 1.25 : 0.28} luminanceThreshold={dark ? 0.32 : 0.92} luminanceSmoothing={0.2} />
+        <Vignette offset={0.32} darkness={dark ? 0.62 : 0.28} />
+      </EffectComposer>
     </>
   )
 }
 
 export function Stage(props: StageProps) {
+  const [badges] = useState(() => new BadgeStore())
   const cx = (props.bounds.minX + props.bounds.maxX) / 2
   const cz = (props.bounds.minZ + props.bounds.maxZ) / 2
   return (
-    <Canvas shadows dpr={[1, 2]} camera={{ position: [cx, 8, cz + 9], fov: FOV }}>
-      <StageScene {...props} />
-    </Canvas>
+    <BadgeContext.Provider value={badges}>
+      <div className="relative h-full w-full">
+        <Canvas shadows dpr={[1, 2]} camera={{ position: [cx + 4, 16, cz + 22], fov: FOV }}>
+          <StageScene {...props} />
+        </Canvas>
+        <BadgeLayer store={badges} />
+      </div>
+    </BadgeContext.Provider>
   )
 }

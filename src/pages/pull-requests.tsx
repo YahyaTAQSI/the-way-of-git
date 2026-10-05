@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { ConceptScene } from '@/components/concept3d/concept-scene'
+import { ConceptScene } from '@/components/lazy-3d'
 import { CONCEPTS } from '@/lib/concepts'
 
 const STEPS = [
@@ -21,13 +21,16 @@ const HABITS = [
 export function PullRequestsPage() {
   const concept = CONCEPTS['pull-requests']
   return (
-    <div className="h-full overflow-y-auto">
+    <div className="glass h-full overflow-y-auto rounded-3xl">
       <div className="mx-auto max-w-3xl px-5 py-8 sm:px-8 lg:py-10">
-        <p className="text-xs font-semibold tracking-widest text-accent uppercase">Remote collaboration</p>
-        <h1 className="mt-1 font-display text-4xl font-semibold text-text">Pull / merge requests</h1>
+        <p className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1 text-[11px] font-semibold tracking-widest text-accent uppercase">
+          <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_10px_var(--color-accent)]" />
+          Remote collaboration
+        </p>
+        <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-text sm:text-5xl">Pull / merge requests</h1>
         <p className="mt-2 text-lg text-text-muted">The part of the workflow git itself knows nothing about.</p>
 
-        <div className="mt-6 flex gap-3 rounded-2xl border border-accent-2/25 bg-accent-2-soft px-4 py-3">
+        <div className="mt-6 flex gap-3 rounded-2xl border border-accent-2/30 bg-accent-2-soft px-4 py-3 shadow-[inset_4px_0_0_var(--color-accent-2)]">
           <span aria-hidden className="text-xl">💡</span>
           <p className="text-[15px] leading-relaxed text-text">
             <strong className="font-semibold">In everyday words: </strong>
@@ -56,8 +59,8 @@ export function PullRequestsPage() {
         <h2 className="mt-10 font-display text-2xl font-semibold text-text">The usual flow</h2>
         <ol className="mt-4 space-y-2">
           {STEPS.map((step, index) => (
-            <li key={step} className="flex gap-3 rounded-xl border border-border bg-surface px-4 py-3">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-white">{index + 1}</span>
+            <li key={step} className="flex gap-3 rounded-2xl border border-border bg-surface-2 px-4 py-3">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-on-accent">{index + 1}</span>
               <span className="text-[15px] leading-relaxed text-text">{step}</span>
             </li>
           ))}
@@ -67,14 +70,14 @@ export function PullRequestsPage() {
         <p className="mt-2 text-text-muted">A few habits turn this from a bureaucratic hoop into a genuinely useful process.</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {HABITS.map(([title, body]) => (
-            <div key={title} className="rounded-xl border border-border bg-surface p-4">
+            <div key={title} className="rounded-2xl border border-border bg-surface-2 p-4 transition-all duration-300 hover:-translate-y-1 hover:glow-ring">
               <h3 className="font-semibold text-text">{title}</h3>
               <p className="mt-1 text-sm leading-relaxed text-text-muted">{body}</p>
             </div>
           ))}
         </div>
 
-        <p className="mt-8 rounded-2xl border border-border bg-surface-2/60 p-5 text-[15px] leading-relaxed text-text-muted">
+        <p className="mt-8 rounded-3xl border border-border bg-surface-2 p-5 text-[15px] leading-relaxed text-text-muted">
           None of this needs a special git command. It is branching, committing, pushing and
           merging, the exact mechanics from the other lessons, applied with a bit of discipline
           about how each change is shaped.
@@ -82,7 +85,7 @@ export function PullRequestsPage() {
 
         <Link
           to="/tags"
-          className="mt-8 mb-4 flex items-center justify-between rounded-2xl border border-border bg-surface px-5 py-4 transition-colors hover:border-accent"
+          className="group mt-8 mb-4 flex items-center justify-between rounded-3xl border border-border bg-surface-2 px-5 py-4 transition-all hover:glow-ring"
         >
           <span>
             <span className="block text-xs font-semibold tracking-widest text-text-muted uppercase">Next lesson</span>

@@ -1,12 +1,14 @@
+import { motion } from 'motion/react'
 import { Link } from 'react-router'
-import { ConceptScene } from '@/components/concept3d/concept-scene'
+import { ConceptScene } from '@/components/lazy-3d'
+import { Reveal } from '@/components/layout/reveal'
 import { CONCEPTS } from '@/lib/concepts'
 import { ALL_TOPICS, TOPIC_GROUPS } from '@/lib/topics'
 
 const PLACES = [
-  { emoji: '📁', title: 'Your folder', tag: 'working directory', body: 'The files you actually open and edit. Changing them does not save anything in git yet.', tone: 'bg-[#e9e1cf]' },
-  { emoji: '📦', title: 'Staging area', tag: 'the index', body: 'A box where you put the changes you want in your next snapshot. You fill it with git add.', tone: 'bg-[#dcebe7]' },
-  { emoji: '📚', title: 'Saved history', tag: 'the repository', body: 'Every snapshot you sealed with git commit, kept forever, each with its own unique id.', tone: 'bg-[#e3e6f2]' },
+  { emoji: '📁', title: 'Your folder', tag: 'working directory', body: 'The files you actually open and edit. Changing them does not save anything in git yet.', tone: 'bg-accent-soft' },
+  { emoji: '📦', title: 'Staging area', tag: 'the index', body: 'A box where you put the changes you want in your next snapshot. You fill it with git add.', tone: 'bg-accent-2-soft' },
+  { emoji: '📚', title: 'Saved history', tag: 'the repository', body: 'Every snapshot you sealed with git commit, kept forever, each with its own unique id.', tone: 'bg-surface-2' },
 ]
 
 const GLOSSARY = [
@@ -22,62 +24,73 @@ const GLOSSARY = [
 
 export function IntroPage() {
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-5xl px-5 py-10 sm:px-8 lg:py-14">
-        <div className="grid items-center gap-8 lg:grid-cols-[1fr_1.15fr]">
-          <div>
-            <p className="text-xs font-semibold tracking-widest text-accent uppercase">A friendly guide to git</p>
-            <h1 className="mt-2 font-display text-5xl leading-[1.05] font-semibold text-text">
-              Git is a time machine
-              {' '}
-              <span className="text-accent-2">for your files.</span>
-            </h1>
-            <p className="mt-5 text-lg leading-relaxed text-text-muted">
-              Git saves snapshots of your project as you work, so you can go back in time, try ideas
-              safely, and work with other people without overwriting each other. No coding
-              experience needed to follow along.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link to="/init" className="rounded-xl bg-accent px-5 py-3 font-semibold text-white shadow-sm hover:brightness-110">
-                Start lesson 1 →
-              </Link>
-              <a href="#path" className="rounded-xl border border-border bg-surface px-5 py-3 font-semibold text-text hover:border-accent">
-                See all lessons
-              </a>
-            </div>
-          </div>
-          <ConceptScene concept={CONCEPTS['staging-and-commits']} />
+    <div className="h-full overflow-y-auto p-2 lg:p-0">
+      <section className="glass relative flex flex-col overflow-hidden rounded-3xl lg:block lg:h-[calc(100vh-1.5rem)] lg:min-h-[560px]">
+        <div className="relative order-last h-80 sm:h-96 lg:absolute lg:inset-0 lg:h-auto">
+          <ConceptScene concept={CONCEPTS.merging} variant="hero" />
         </div>
-
-        <h2 className="mt-16 font-display text-3xl font-semibold text-text">The three places your files live</h2>
+        <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-bg via-bg/30 to-transparent lg:block" />
+        <motion.div
+          className="pointer-events-none relative z-10 flex max-w-2xl flex-col justify-center px-6 pt-10 pb-6 sm:px-12 lg:h-full lg:py-0"
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <p className="inline-flex w-fit items-center gap-2 rounded-full bg-accent-soft px-3 py-1 text-[11px] font-semibold tracking-widest text-accent uppercase">
+            <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_10px_var(--color-accent)]" />
+            A friendly guide to git
+          </p>
+          <h1 className="mt-5 font-display text-5xl leading-[1.02] font-semibold tracking-tight text-text sm:text-7xl">
+            Git is a time machine
+            {' '}
+            <span className="bg-gradient-to-r from-grad-a to-grad-b bg-clip-text text-transparent">for your files.</span>
+          </h1>
+          <p className="mt-6 max-w-lg text-lg leading-relaxed text-text-muted">
+            Git saves snapshots of your project as you work, so you can go back in time, try ideas
+            safely, and work with other people without overwriting each other. No coding
+            experience needed to follow along.
+          </p>
+          <div className="pointer-events-auto mt-8 flex flex-wrap gap-3">
+            <Link to="/init" className="rounded-2xl bg-accent px-6 py-3.5 font-semibold text-on-accent shadow-[0_14px_34px_-10px_var(--color-glow)] transition-transform hover:-translate-y-0.5">
+              Start lesson 1 →
+            </Link>
+            <a href="#path" className="glass rounded-2xl px-6 py-3.5 font-semibold text-text transition-all hover:glow-ring">
+              See all lessons
+            </a>
+          </div>
+          <p className="mt-10 text-xs text-text-muted">The 3D scene here is a real merge playing on a loop. Drag it to look around.</p>
+        </motion.div>
+      </section>
+      <div className="mx-auto max-w-5xl px-5 py-12 sm:px-8 lg:py-16">
+        <h2 className="mt-16 font-display text-4xl font-semibold tracking-tight text-text">The three places your files live</h2>
         <p className="mt-2 text-text-muted">This is the one idea that makes everything else in git click.</p>
-        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:items-stretch">
+        <Reveal className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:items-stretch">
           {PLACES.map((place, index) => (
             <div key={place.title} className="contents">
-              <div className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
-                <div className={`flex h-12 w-12 items-center justify-center rounded-xl text-2xl ${place.tone}`}>{place.emoji}</div>
+              <div className="glass rounded-3xl p-5 transition-all duration-300 hover:-translate-y-1 hover:glow-ring">
+                <div className={`flex h-14 w-14 items-center justify-center rounded-2xl text-3xl ${place.tone}`}>{place.emoji}</div>
                 <h3 className="mt-3 font-display text-xl font-semibold text-text">{place.title}</h3>
                 <p className="text-xs font-medium tracking-wide text-text-muted uppercase">{place.tag}</p>
                 <p className="mt-2 text-[15px] leading-relaxed text-text-muted">{place.body}</p>
               </div>
               {index < PLACES.length - 1 && (
                 <div className="flex items-center justify-center text-center md:flex-col">
-                  <code className="rounded-md bg-ink px-2 py-1 font-mono text-xs text-ink-text">{index === 0 ? 'git add' : 'git commit'}</code>
+                  <code className="rounded-lg bg-ink px-2.5 py-1 font-mono text-xs text-ink-text shadow-[0_0_20px_-4px_var(--color-glow)]">{index === 0 ? 'git add' : 'git commit'}</code>
                   <span aria-hidden className="ml-2 text-2xl text-accent md:hidden">↓</span>
                   <span aria-hidden className="mt-1 hidden text-2xl text-accent md:inline">→</span>
                 </div>
               )}
             </div>
           ))}
-        </div>
+        </Reveal>
 
-        <h2 id="path" className="mt-16 font-display text-3xl font-semibold text-text">Your learning path</h2>
+        <h2 id="path" className="mt-16 font-display text-4xl font-semibold tracking-tight text-text">Your learning path</h2>
         <p className="mt-2 text-text-muted">
           Each lesson has a 3D story, a plain-English explanation, and a real git sandbox you can type into.
         </p>
         <div className="mt-6 space-y-8">
           {TOPIC_GROUPS.map(group => (
-            <div key={group.label}>
+            <Reveal key={group.label}>
               <h3 className="mb-3 text-xs font-semibold tracking-widest text-text-muted uppercase">{group.label}</h3>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {group.topics.filter(t => t.id !== 'intro').map((topic) => {
@@ -87,7 +100,7 @@ export function IntroPage() {
                     <Link
                       key={topic.id}
                       to={topic.path}
-                      className="group rounded-2xl border border-border bg-surface p-4 transition-all hover:-translate-y-0.5 hover:border-accent hover:shadow-md"
+                      className="glass group block h-full rounded-3xl p-4 transition-all duration-300 hover:-translate-y-1 hover:glow-ring"
                     >
                       <div className="flex items-center gap-2">
                         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent">{number}</span>
@@ -98,21 +111,21 @@ export function IntroPage() {
                   )
                 })}
               </div>
-            </div>
+            </Reveal>
           ))}
         </div>
 
-        <h2 className="mt-16 font-display text-3xl font-semibold text-text">Git words in plain English</h2>
+        <h2 className="mt-16 font-display text-4xl font-semibold tracking-tight text-text">Git words in plain English</h2>
         <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {GLOSSARY.map(([term, meaning]) => (
-            <div key={term} className="rounded-xl border border-border bg-surface px-4 py-3">
+            <div key={term} className="glass rounded-2xl px-4 py-3">
               <dt className="font-semibold text-text">{term}</dt>
               <dd className="mt-0.5 text-sm text-text-muted">{meaning}</dd>
             </div>
           ))}
         </dl>
 
-        <div className="mt-16 rounded-2xl border border-border bg-surface-2/60 p-6">
+        <div className="glass mt-16 rounded-3xl p-6">
           <h2 className="font-display text-xl font-semibold text-text">Is this real git?</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-text-muted">
             Yes. Every lesson runs a real git engine (isomorphic-git) inside your browser, so the

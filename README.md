@@ -8,6 +8,9 @@ The commands you type create real commits, branches and merges, and two live 3D 
 what happened: your history as snapshot blocks with branch flags, and your files moving
 between your folder, the staging area and saved history.
 
+Two looks, with a switch in the sidebar: a bright "toy world" with soft clay 3D, and a dark
+"night glass" theme with glowing glass blocks.
+
 Nothing leaves your browser. Push, pull and fetch copy real git objects between two
 repositories inside the page, because browsers cannot talk to a git server directly.
 
@@ -37,7 +40,8 @@ Then open http://localhost:5173.
 
 ## Built with
 
-Vite, React 19, TypeScript, Tailwind CSS v4, react-three-fiber and drei, zustand,
+Vite, React 19, TypeScript, Tailwind CSS v4, react-three-fiber, drei and postprocessing,
+motion, zustand,
 isomorphic-git with LightningFS, and Vitest.
 
 See `PROGRESS.md` for detailed development notes.

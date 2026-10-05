@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { colorForLane, SCENE } from '@/components/scene3d/palette'
+import { colorForLane, useScenePalette } from '@/components/scene3d/palette'
 import { CommitBlock, Edge, Flag, HeadPin } from '@/components/scene3d/primitives'
 import { Stage, type Bounds } from '@/components/scene3d/stage'
 import type { GraphCommit, GraphModel } from '@/lib/git/types'
@@ -37,12 +37,13 @@ function layout(graph: GraphModel) {
 export function CommitGraphCanvas({ graph }: CommitGraphCanvasProps) {
   const { positions, flags, levels, bounds } = useMemo(() => layout(graph), [graph])
   const [selected, setSelected] = useState<GraphCommit | null>(null)
+  const palette = useScenePalette()
 
   return (
     <div className="relative h-full w-full">
-      <Stage bounds={bounds}>
+      <Stage bounds={bounds} headroom={Math.max(0, ...levels.values(), 1) - 1}>
         {graph.commits.flatMap(commit =>
-          commit.parents.map(parent => <Edge key={`${parent}->${commit.oid}`} from={parent} to={commit.oid} color={commit.parents.length > 1 ? SCENE.muted : SCENE.edge} />),
+          commit.parents.map(parent => <Edge key={`${parent}->${commit.oid}`} from={parent} to={commit.oid} color={colorForLane(palette, commit.lane)} />),
         )}
 
         {graph.commits.map(commit => (
@@ -51,7 +52,7 @@ export function CommitGraphCanvas({ graph }: CommitGraphCanvasProps) {
             id={commit.oid}
             position={positions.get(commit.oid) as [number, number, number]}
             from={commit.parents[0] ? positions.get(commit.parents[0]) : undefined}
-            color={colorForLane(commit.lane)}
+            color={colorForLane(palette, commit.lane)}
             label={commit.message}
             sublabel={commit.shortOid}
             highlight={commit.oid === graph.head.oid}
@@ -65,7 +66,7 @@ export function CommitGraphCanvas({ graph }: CommitGraphCanvasProps) {
             id={`flag:${ref.kind}:${ref.name}`}
             follow={ref.oid}
             text={ref.kind === 'tag' ? `tag ${ref.name}` : ref.name}
-            color={ref.kind === 'tag' ? SCENE.tag : colorForLane(ref.lane)}
+            color={ref.kind === 'tag' ? palette.tag : colorForLane(palette, ref.lane)}
             level={ref.level}
             current={ref.kind === 'local-branch' && ref.name === graph.head.branch}
             variant={ref.kind === 'tag' ? 'tag' : ref.kind === 'remote-branch' ? 'remote' : 'branch'}
@@ -90,13 +91,13 @@ export function CommitGraphCanvas({ graph }: CommitGraphCanvasProps) {
       )}
 
       {graph.head.detached && (
-        <div className="absolute top-3 left-3 rounded-full bg-accent-2 px-3 py-1 text-xs font-semibold text-white shadow">
+        <div className="absolute top-3 left-3 rounded-full bg-accent-2 px-3 py-1 text-xs font-semibold text-on-accent shadow">
           Detached HEAD: you are looking at an old snapshot, not on any branch
         </div>
       )}
 
       {selected && (
-        <div className="absolute right-3 bottom-3 max-w-xs rounded-xl border border-border bg-surface/95 p-3 text-xs shadow-lg backdrop-blur">
+        <div className="glass absolute right-3 bottom-3 max-w-xs rounded-2xl p-3 text-xs shadow-[0_18px_40px_-20px_var(--color-glow)]">
           <button type="button" aria-label="Close" className="float-right text-text-muted hover:text-text" onClick={() => setSelected(null)}>
             ✕
           </button>

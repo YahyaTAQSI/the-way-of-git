@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router'
 import { ALL_TOPICS, TOPIC_GROUPS } from '@/lib/topics'
+import { ThemeToggle } from './theme-toggle'
 
 interface SidebarProps {
   onNavigate?: () => void
@@ -7,9 +8,9 @@ interface SidebarProps {
 
 export function Sidebar({ onNavigate }: SidebarProps) {
   return (
-    <nav className="flex h-full w-64 shrink-0 flex-col overflow-y-auto border-r border-border bg-surface px-4 py-6">
+    <nav className="glass flex h-full w-68 shrink-0 flex-col overflow-y-auto rounded-r-3xl px-4 py-6 lg:rounded-3xl">
       <Link to="/" onClick={onNavigate} className="mb-7 flex items-center gap-2.5 px-2">
-        <span aria-hidden className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-white">
+        <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent text-on-accent shadow-[0_8px_24px_var(--color-glow)]">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
             <circle cx="6" cy="6" r="2.2" />
             <circle cx="6" cy="18" r="2.2" />
@@ -35,15 +36,15 @@ export function Sidebar({ onNavigate }: SidebarProps) {
                   end
                   onClick={onNavigate}
                   className={({ isActive }) =>
-                    `flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm transition-colors ${
-                      isActive ? 'bg-accent-soft font-semibold text-accent' : 'text-text-muted hover:bg-surface-2 hover:text-text'
+                    `flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-sm transition-all duration-200 ${
+                      isActive ? 'bg-accent-soft font-semibold text-accent shadow-[inset_0_0_0_1px_var(--color-accent)]' : 'text-text-muted hover:translate-x-0.5 hover:bg-surface-2 hover:text-text'
                     }`}
                 >
                   {({ isActive }) => (
                     <>
                       <span
                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
-                          isActive ? 'bg-accent text-white' : 'bg-surface-2 text-text-muted'
+                          isActive ? 'bg-accent text-on-accent' : 'bg-surface-2 text-text-muted'
                         }`}
                       >
                         {number}
@@ -57,6 +58,9 @@ export function Sidebar({ onNavigate }: SidebarProps) {
           </div>
         </div>
       ))}
+      <div className="mt-auto pt-4">
+        <ThemeToggle />
+      </div>
     </nav>
   )
 }

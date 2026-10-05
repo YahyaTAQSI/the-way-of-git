@@ -1,4 +1,4 @@
-import type { Tone } from '@/components/scene3d/palette'
+import type { Tone, ZoneTint } from '@/components/scene3d/palette'
 
 type XZ = [number, number]
 
@@ -9,7 +9,7 @@ export type ConceptObject =
   | { kind: 'tag', id: string, on: string, text: string, level?: number }
   | { kind: 'remote', id: string, on: string, text: string, lane: number, level?: number }
   | { kind: 'head', on: string, level?: number }
-  | { kind: 'zone', id: string, at: XZ, size: XZ, label: string, sublabel?: string, color: string }
+  | { kind: 'zone', id: string, at: XZ, size: XZ, label: string, sublabel?: string, tint: ZoneTint }
   | { kind: 'card', id: string, at: XZ, text: string, tone: Tone, note?: string, from?: XZ }
   | { kind: 'cloud', id: string, at: XZ, label: string, width: number }
 

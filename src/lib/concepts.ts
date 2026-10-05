@@ -1,4 +1,5 @@
 import type { Concept, ConceptObject } from '@/components/concept3d/types'
+import type { ZoneTint } from '@/components/scene3d/palette'
 
 const X = 2.1
 const Z = 2.2
@@ -23,18 +24,18 @@ function head(on: string, level = 0): ConceptObject {
   return { kind: 'head', on, level }
 }
 
-const FOLDER = '#e9e1cf'
-const TRAY = '#dcebe7'
-const VAULT = '#e3e6f2'
-const DRAWER = '#f1e1d6'
+const FOLDER: ZoneTint = 'folder'
+const TRAY: ZoneTint = 'tray'
+const VAULT: ZoneTint = 'vault'
+const DRAWER: ZoneTint = 'drawer'
 
 const AREA_X = [-3.7, 0, 3.7]
 
 function areas(labels: [string, string, string] = ['1. Your folder', '2. Staging area', '3. Saved history']): ConceptObject[] {
   return [
-    { kind: 'zone', id: 'z:folder', at: [AREA_X[0], 0], size: [3.3, 2.6], label: labels[0], color: FOLDER },
-    { kind: 'zone', id: 'z:tray', at: [AREA_X[1], 0], size: [3.3, 2.6], label: labels[1], color: TRAY },
-    { kind: 'zone', id: 'z:vault', at: [AREA_X[2], 0], size: [3.3, 2.6], label: labels[2], color: VAULT },
+    { kind: 'zone', id: 'z:folder', at: [AREA_X[0], 0], size: [3.3, 2.6], label: labels[0], tint: FOLDER },
+    { kind: 'zone', id: 'z:tray', at: [AREA_X[1], 0], size: [3.3, 2.6], label: labels[1], tint: TRAY },
+    { kind: 'zone', id: 'z:vault', at: [AREA_X[2], 0], size: [3.3, 2.6], label: labels[2], tint: VAULT },
   ]
 }
 
@@ -58,7 +59,7 @@ function pushScene({ local, remote, animate = [], animateDown = [], fadedLocal =
   const remoteZ = -1.8
   const objects: ConceptObject[] = [
     { kind: 'cloud', id: 'cloud', at: [3.15, remoteZ], label: 'origin (the shared copy)', width: 8 },
-    { kind: 'zone', id: 'z:laptop', at: [3.15, localZ], size: [8.6, 2.6], label: 'Your laptop', color: FOLDER },
+    { kind: 'zone', id: 'z:laptop', at: [3.15, localZ], size: [8.6, 2.6], label: 'Your laptop', tint: FOLDER },
   ]
   local.forEach((id, i) => {
     objects.push({ kind: 'commit', id: `l:${id}`, at: [i * X, localZ], lane: PUSH_LANE[id], label: PUSH_LABELS[id], faded: fadedLocal.includes(id), from: animateDown.includes(id) ? [i * X, remoteZ] : undefined })
@@ -85,7 +86,7 @@ export const CONCEPTS: Record<string, Concept> = {
         title: 'Just a normal folder',
         caption: 'Before git, your project is an ordinary folder of files. Nothing is keeping track of how they change.',
         objects: [
-          { kind: 'zone', id: 'z:folder', at: [-2.4, 0], size: [3.6, 3], label: 'Your project folder', color: FOLDER },
+          { kind: 'zone', id: 'z:folder', at: [-2.4, 0], size: [3.6, 3], label: 'Your project folder', tint: FOLDER },
           { kind: 'card', id: 'k:notes', at: [-3.2, 0.2], text: 'notes.txt', tone: 'new' },
           { kind: 'card', id: 'k:photo', at: [-1.6, 0.2], text: 'photo.png', tone: 'new' },
         ],
@@ -95,20 +96,20 @@ export const CONCEPTS: Record<string, Concept> = {
         command: 'git init',
         caption: 'git init creates a hidden .git folder: an empty album where snapshots of your project will be kept. Your files are not touched.',
         objects: [
-          { kind: 'zone', id: 'z:folder', at: [-2.4, 0], size: [3.6, 3], label: 'Your project folder', color: FOLDER },
+          { kind: 'zone', id: 'z:folder', at: [-2.4, 0], size: [3.6, 3], label: 'Your project folder', tint: FOLDER },
           { kind: 'card', id: 'k:notes', at: [-3.2, 0.2], text: 'notes.txt', tone: 'new' },
           { kind: 'card', id: 'k:photo', at: [-1.6, 0.2], text: 'photo.png', tone: 'new' },
-          { kind: 'zone', id: 'z:vault', at: [2.4, 0], size: [3.6, 3], label: '.git album', sublabel: 'empty for now', color: VAULT },
+          { kind: 'zone', id: 'z:vault', at: [2.4, 0], size: [3.6, 3], label: '.git album', sublabel: 'empty for now', tint: VAULT },
         ],
       },
       {
         title: 'Ready for the first snapshot',
         caption: 'Your files are "untracked": git can see them but has not saved them. The next lessons show how to add and commit them into the album.',
         objects: [
-          { kind: 'zone', id: 'z:folder', at: [-2.4, 0], size: [3.6, 3], label: 'Your project folder', color: FOLDER },
+          { kind: 'zone', id: 'z:folder', at: [-2.4, 0], size: [3.6, 3], label: 'Your project folder', tint: FOLDER },
           { kind: 'card', id: 'k:notes', at: [-3.2, 0.2], text: 'notes.txt', tone: 'new', note: 'untracked' },
           { kind: 'card', id: 'k:photo', at: [-1.6, 0.2], text: 'photo.png', tone: 'new', note: 'untracked' },
-          { kind: 'zone', id: 'z:vault', at: [2.4, 0], size: [3.6, 3], label: '.git album', sublabel: 'waiting for snapshots', color: VAULT },
+          { kind: 'zone', id: 'z:vault', at: [2.4, 0], size: [3.6, 3], label: '.git album', sublabel: 'waiting for snapshots', tint: VAULT },
         ],
       },
     ],
@@ -250,7 +251,7 @@ export const CONCEPTS: Record<string, Concept> = {
         objects: [
           c('a', 0, 0, 'base'), c('m1', 1, 0, 'title: Hello'), c('f1', 1, 1, 'title: Hi there'), e('a', 'm1'), e('a', 'f1'),
           flag('main', 'm1', 0, 0, true), flag('feature', 'f1', 1), head('m1'),
-          { kind: 'zone', id: 'z:desk', at: [4.6, 1.1], size: [3.4, 3.4], label: 'Your desk', sublabel: 'decide what stays', color: DRAWER },
+          { kind: 'zone', id: 'z:desk', at: [4.6, 1.1], size: [3.4, 3.4], label: 'Your desk', sublabel: 'decide what stays', tint: DRAWER },
           { kind: 'card', id: 'k:ours', at: [3.9, 0.4], from: [X, 0], text: 'Hello', tone: 'conflict', note: 'from main' },
           { kind: 'card', id: 'k:theirs', at: [5.3, 0.4], from: [X, Z], text: 'Hi there', tone: 'conflict', note: 'from feature' },
         ],
@@ -260,7 +261,7 @@ export const CONCEPTS: Record<string, Concept> = {
         caption: 'You edit the file to the version you want, then git add and git commit. The merge snapshot is created with your choice.',
         objects: [
           c('a', 0, 0, 'base'), c('m1', 1, 0, 'title: Hello'), c('f1', 1, 1, 'title: Hi there'), e('a', 'm1'), e('a', 'f1'),
-          { kind: 'zone', id: 'z:desk', at: [4.6, 1.1], size: [3.4, 3.4], label: 'Your desk', sublabel: 'resolved', color: DRAWER },
+          { kind: 'zone', id: 'z:desk', at: [4.6, 1.1], size: [3.4, 3.4], label: 'Your desk', sublabel: 'resolved', tint: DRAWER },
           { kind: 'card', id: 'k:ours', at: [4.6, 0.4], text: 'Hi there!', tone: 'same', note: 'your choice' },
           c('mg', 2, 0, 'merge: Hi there!', { highlight: true }), e('m1', 'mg'), e('f1', 'mg'),
           flag('main', 'mg', 0, 0, true), flag('feature', 'f1', 1), head('mg'),
@@ -365,8 +366,8 @@ export const CONCEPTS: Record<string, Concept> = {
         title: 'Work in progress',
         caption: 'You are halfway through editing two files when an urgent bug report comes in.',
         objects: [
-          { kind: 'zone', id: 'z:folder', at: [-2.6, 0], size: [3.8, 3], label: 'Your desk (folder)', color: FOLDER },
-          { kind: 'zone', id: 'z:drawer', at: [2.6, 0], size: [3.8, 3], label: 'Stash drawer', sublabel: 'empty', color: DRAWER },
+          { kind: 'zone', id: 'z:folder', at: [-2.6, 0], size: [3.8, 3], label: 'Your desk (folder)', tint: FOLDER },
+          { kind: 'zone', id: 'z:drawer', at: [2.6, 0], size: [3.8, 3], label: 'Stash drawer', sublabel: 'empty', tint: DRAWER },
           { kind: 'card', id: 'k:a', at: [-3.4, 0.2], text: 'menu.js', tone: 'changed', note: 'half done' },
           { kind: 'card', id: 'k:b', at: [-1.8, 0.2], text: 'style.css', tone: 'changed', note: 'half done' },
         ],
@@ -376,8 +377,8 @@ export const CONCEPTS: Record<string, Concept> = {
         command: 'git stash',
         caption: 'Your unfinished edits move into the stash drawer. Your desk is clean again, matching the last snapshot.',
         objects: [
-          { kind: 'zone', id: 'z:folder', at: [-2.6, 0], size: [3.8, 3], label: 'Your desk (folder)', sublabel: 'clean', color: FOLDER },
-          { kind: 'zone', id: 'z:drawer', at: [2.6, 0], size: [3.8, 3], label: 'Stash drawer', sublabel: '1 saved bundle', color: DRAWER },
+          { kind: 'zone', id: 'z:folder', at: [-2.6, 0], size: [3.8, 3], label: 'Your desk (folder)', sublabel: 'clean', tint: FOLDER },
+          { kind: 'zone', id: 'z:drawer', at: [2.6, 0], size: [3.8, 3], label: 'Stash drawer', sublabel: '1 saved bundle', tint: DRAWER },
           { kind: 'card', id: 'k:a', at: [1.8, 0.2], text: 'menu.js', tone: 'changed', note: 'stashed' },
           { kind: 'card', id: 'k:b', at: [3.4, 0.2], text: 'style.css', tone: 'changed', note: 'stashed' },
         ],
@@ -387,8 +388,8 @@ export const CONCEPTS: Record<string, Concept> = {
         command: 'git commit -m "hotfix"',
         caption: 'On the clean desk you fix the bug and commit it, without your unfinished work getting mixed in.',
         objects: [
-          { kind: 'zone', id: 'z:folder', at: [-2.6, 0], size: [3.8, 3], label: 'Your desk (folder)', color: FOLDER },
-          { kind: 'zone', id: 'z:drawer', at: [2.6, 0], size: [3.8, 3], label: 'Stash drawer', sublabel: '1 saved bundle', color: DRAWER },
+          { kind: 'zone', id: 'z:folder', at: [-2.6, 0], size: [3.8, 3], label: 'Your desk (folder)', tint: FOLDER },
+          { kind: 'zone', id: 'z:drawer', at: [2.6, 0], size: [3.8, 3], label: 'Stash drawer', sublabel: '1 saved bundle', tint: DRAWER },
           { kind: 'card', id: 'k:a', at: [1.8, 0.2], text: 'menu.js', tone: 'changed', note: 'stashed' },
           { kind: 'card', id: 'k:b', at: [3.4, 0.2], text: 'style.css', tone: 'changed', note: 'stashed' },
           { kind: 'commit', id: 'hot', at: [-2.6, -0.2], lane: 1, label: 'hotfix', highlight: true },
@@ -399,8 +400,8 @@ export const CONCEPTS: Record<string, Concept> = {
         command: 'git stash pop',
         caption: 'Your half-finished work comes back exactly as you left it, and you carry on.',
         objects: [
-          { kind: 'zone', id: 'z:folder', at: [-2.6, 0], size: [3.8, 3], label: 'Your desk (folder)', color: FOLDER },
-          { kind: 'zone', id: 'z:drawer', at: [2.6, 0], size: [3.8, 3], label: 'Stash drawer', sublabel: 'empty', color: DRAWER },
+          { kind: 'zone', id: 'z:folder', at: [-2.6, 0], size: [3.8, 3], label: 'Your desk (folder)', tint: FOLDER },
+          { kind: 'zone', id: 'z:drawer', at: [2.6, 0], size: [3.8, 3], label: 'Stash drawer', sublabel: 'empty', tint: DRAWER },
           { kind: 'card', id: 'k:a', at: [-3.4, 0.2], text: 'menu.js', tone: 'changed', note: 'back again' },
           { kind: 'card', id: 'k:b', at: [-1.8, 0.2], text: 'style.css', tone: 'changed', note: 'back again' },
         ],
@@ -415,7 +416,7 @@ export const CONCEPTS: Record<string, Concept> = {
         title: 'History on your laptop',
         caption: 'Everything so far lives only on your computer.',
         objects: [
-          { kind: 'zone', id: 'z:laptop', at: [2.1, 2.6], size: [7, 2.6], label: 'Your laptop', color: FOLDER },
+          { kind: 'zone', id: 'z:laptop', at: [2.1, 2.6], size: [7, 2.6], label: 'Your laptop', tint: FOLDER },
           c('c1', 0, 0, 'first'), c('c2', 1, 0, 'second'), c('c3', 2, 0, 'third'), ...chain(['c1', 'c2', 'c3']),
           flag('main', 'c3', 0, 0, true), head('c3'),
         ].map(o => (o.kind === 'commit' ? { ...o, at: [o.at[0], 2.6] } : o)) as ConceptObject[],
@@ -426,7 +427,7 @@ export const CONCEPTS: Record<string, Concept> = {
         caption: 'This just saves an address with a nickname, usually "origin". Nothing is uploaded yet.',
         objects: [
           { kind: 'cloud', id: 'cloud', at: [2.1, -1.8], label: 'origin (e.g. GitHub)', width: 6.5 },
-          { kind: 'zone', id: 'z:laptop', at: [2.1, 2.6], size: [7, 2.6], label: 'Your laptop', color: FOLDER },
+          { kind: 'zone', id: 'z:laptop', at: [2.1, 2.6], size: [7, 2.6], label: 'Your laptop', tint: FOLDER },
           c('c1', 0, 0, 'first', { at: [0, 2.6] }), c('c2', 1, 0, 'second', { at: [X, 2.6] }), c('c3', 2, 0, 'third', { at: [2 * X, 2.6] }), ...chain(['c1', 'c2', 'c3']),
           flag('main', 'c3', 0, 0, true), head('c3'),
         ],
@@ -437,7 +438,7 @@ export const CONCEPTS: Record<string, Concept> = {
         caption: 'Your snapshots are copied up to the cloud. Now teammates can download them, and you have a backup.',
         objects: [
           { kind: 'cloud', id: 'cloud', at: [2.1, -1.8], label: 'origin (e.g. GitHub)', width: 6.5 },
-          { kind: 'zone', id: 'z:laptop', at: [2.1, 2.6], size: [7, 2.6], label: 'Your laptop', color: FOLDER },
+          { kind: 'zone', id: 'z:laptop', at: [2.1, 2.6], size: [7, 2.6], label: 'Your laptop', tint: FOLDER },
           c('c1', 0, 0, 'first', { at: [0, 2.6] }), c('c2', 1, 0, 'second', { at: [X, 2.6] }), c('c3', 2, 0, 'third', { at: [2 * X, 2.6] }), ...chain(['c1', 'c2', 'c3']),
           c('r1', 0, 3, 'first', { at: [0, -1.8], from: [0, 2.6] }), c('r2', 1, 3, 'second', { at: [X, -1.8], from: [X, 2.6] }), c('r3', 2, 3, 'third', { at: [2 * X, -1.8], from: [2 * X, 2.6] }), ...chain(['r1', 'r2', 'r3']),
           flag('main', 'c3', 0, 0, true), head('c3'),
@@ -448,7 +449,7 @@ export const CONCEPTS: Record<string, Concept> = {
         caption: 'Git keeps a read-only note called origin/main on your laptop: "this is where main was in the cloud last time I checked".',
         objects: [
           { kind: 'cloud', id: 'cloud', at: [2.1, -1.8], label: 'origin (e.g. GitHub)', width: 6.5 },
-          { kind: 'zone', id: 'z:laptop', at: [2.1, 2.6], size: [7, 2.6], label: 'Your laptop', color: FOLDER },
+          { kind: 'zone', id: 'z:laptop', at: [2.1, 2.6], size: [7, 2.6], label: 'Your laptop', tint: FOLDER },
           c('c1', 0, 0, 'first', { at: [0, 2.6] }), c('c2', 1, 0, 'second', { at: [X, 2.6] }), c('c3', 2, 0, 'third', { at: [2 * X, 2.6] }), ...chain(['c1', 'c2', 'c3']),
           c('r1', 0, 3, 'first', { at: [0, -1.8] }), c('r2', 1, 3, 'second', { at: [X, -1.8] }), c('r3', 2, 3, 'third', { at: [2 * X, -1.8] }), ...chain(['r1', 'r2', 'r3']),
           flag('main', 'c3', 0, 0, true), { kind: 'remote', id: 'f:origin/main', on: 'c3', text: 'origin/main', lane: 3, level: 1 }, head('c3', 1),
@@ -503,7 +504,7 @@ export const CONCEPTS: Record<string, Concept> = {
         title: 'Open a pull request',
         caption: 'You push the branch and ask: "please review and merge login into main". Teammates read every change.',
         objects: [
-          { kind: 'zone', id: 'z:pr', at: [2.5 * X, Z], size: [5, 2.6], label: 'Pull request #12', sublabel: 'merge login into main', color: DRAWER },
+          { kind: 'zone', id: 'z:pr', at: [2.5 * X, Z], size: [5, 2.6], label: 'Pull request #12', sublabel: 'merge login into main', tint: DRAWER },
           c('a', 0, 0, 'start'), c('b', 1, 0, 'stable'), c('f1', 2, 1, 'login page'), c('f2', 3, 1, 'login tests'), e('a', 'b'), e('b', 'f1'), e('f1', 'f2'), flag('main', 'b', 0), flag('login', 'f2', 1, 0, true), head('f2'),
         ],
       },
@@ -511,7 +512,7 @@ export const CONCEPTS: Record<string, Concept> = {
         title: 'Review and fix',
         caption: 'A reviewer asks for a change. You commit the fix on the same branch and the pull request updates automatically.',
         objects: [
-          { kind: 'zone', id: 'z:pr', at: [3 * X, Z], size: [7, 2.6], label: 'Pull request #12', sublabel: 'approved', color: DRAWER },
+          { kind: 'zone', id: 'z:pr', at: [3 * X, Z], size: [7, 2.6], label: 'Pull request #12', sublabel: 'approved', tint: DRAWER },
           c('a', 0, 0, 'start'), c('b', 1, 0, 'stable'), c('f1', 2, 1, 'login page'), c('f2', 3, 1, 'login tests'), c('f3', 4, 1, 'review fixes', { highlight: true }), e('a', 'b'), e('b', 'f1'), e('f1', 'f2'), e('f2', 'f3'), flag('main', 'b', 0), flag('login', 'f3', 1, 0, true), head('f3'),
         ],
       },

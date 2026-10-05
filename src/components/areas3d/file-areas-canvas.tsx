@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { TONE_COLORS, type Tone } from '@/components/scene3d/palette'
+import { type Tone, useScenePalette } from '@/components/scene3d/palette'
 import { FileCard, Platform } from '@/components/scene3d/primitives'
 import { Stage, type Bounds } from '@/components/scene3d/stage'
 import type { FileState } from '@/lib/git/types'
@@ -33,6 +33,7 @@ const LEGEND: Array<{ tone: Tone, label: string }> = [
 ]
 
 export function FileAreasCanvas({ files, initialized }: FileAreasCanvasProps) {
+  const palette = useScenePalette()
   const container = useRef<HTMLDivElement>(null)
   const [narrow, setNarrow] = useState(false)
 
@@ -65,9 +66,9 @@ export function FileAreasCanvas({ files, initialized }: FileAreasCanvasProps) {
   return (
     <div ref={container} className="relative h-full w-full">
       <Stage bounds={bounds} tilt={0.95} padding={0.3}>
-        <Platform id="area:working" position={areaAt(0)} size={[areaWidth, depth]} label="1. Your folder" sublabel="the files you edit" color="#e9e1cf" />
-        <Platform id="area:staged" position={areaAt(1)} size={[areaWidth, depth]} label="2. Staging area" sublabel={initialized ? 'draft of the next snapshot' : 'needs git init'} color="#dcebe7" />
-        <Platform id="area:saved" position={areaAt(2)} size={[areaWidth, depth]} label="3. Saved history" sublabel={initialized ? 'the latest snapshot' : 'needs git init'} color="#e3e6f2" />
+        <Platform id="area:working" position={areaAt(0)} size={[areaWidth, depth]} label="1. Your folder" sublabel="the files you edit" tint="folder" />
+        <Platform id="area:staged" position={areaAt(1)} size={[areaWidth, depth]} label="2. Staging area" sublabel={initialized ? 'draft of the next snapshot' : 'needs git init'} tint="tray" />
+        <Platform id="area:saved" position={areaAt(2)} size={[areaWidth, depth]} label="3. Saved history" sublabel={initialized ? 'the latest snapshot' : 'needs git init'} tint="vault" />
 
         {files.map((file, index) => (
           <group key={file.path}>
@@ -109,8 +110,8 @@ export function FileAreasCanvas({ files, initialized }: FileAreasCanvasProps) {
 
       <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5">
         {LEGEND.map(item => (
-          <span key={item.tone} className="flex items-center gap-1.5 rounded-full bg-surface/90 px-2 py-0.5 text-[11px] font-medium text-text-muted shadow-sm">
-            <span className="h-2 w-2 rounded-full" style={{ background: TONE_COLORS[item.tone] }} />
+          <span key={item.tone} className="glass flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium text-text-muted">
+            <span className="h-2 w-2 rounded-full" style={{ background: palette.tones[item.tone] }} />
             {item.label}
           </span>
         ))}

@@ -1,5 +1,6 @@
+import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
-import { colorForLane, SCENE } from '@/components/scene3d/palette'
+import { colorForLane, type ScenePalette, useScenePalette } from '@/components/scene3d/palette'
 import { Cloud, CommitBlock, Edge, FileCard, Flag, HeadPin, Platform } from '@/components/scene3d/primitives'
 import { Stage, type Bounds } from '@/components/scene3d/stage'
 import type { Concept, ConceptObject } from './types'
@@ -28,7 +29,7 @@ function boundsOf(objects: ConceptObject[]): Bounds {
   return { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) }
 }
 
-function renderObject(o: ConceptObject) {
+function renderObject(o: ConceptObject, palette: ScenePalette) {
   switch (o.kind) {
     case 'commit':
       return (
@@ -37,7 +38,7 @@ function renderObject(o: ConceptObject) {
           id={o.id}
           position={[o.at[0], 0, o.at[1]]}
           from={o.from ? [o.from[0], 0, o.from[1]] : undefined}
-          color={colorForLane(o.lane)}
+          color={colorForLane(palette, o.lane)}
           label={o.label}
           faded={o.faded}
           highlight={o.highlight}
@@ -46,15 +47,15 @@ function renderObject(o: ConceptObject) {
     case 'edge':
       return <Edge key={`e:${o.from}>${o.to}`} from={o.from} to={o.to} faded={o.faded} />
     case 'flag':
-      return <Flag key={o.id} id={o.id} follow={o.on} text={o.text} color={colorForLane(o.lane)} level={o.level} current={o.current} />
+      return <Flag key={o.id} id={o.id} follow={o.on} text={o.text} color={colorForLane(palette, o.lane)} level={o.level} current={o.current} />
     case 'tag':
-      return <Flag key={o.id} id={o.id} follow={o.on} text={o.text} color={SCENE.tag} level={o.level} variant="tag" />
+      return <Flag key={o.id} id={o.id} follow={o.on} text={o.text} color={palette.tag} level={o.level} variant="tag" />
     case 'remote':
-      return <Flag key={o.id} id={o.id} follow={o.on} text={o.text} color={colorForLane(o.lane)} level={o.level} variant="remote" />
+      return <Flag key={o.id} id={o.id} follow={o.on} text={o.text} color={colorForLane(palette, o.lane)} level={o.level} variant="remote" />
     case 'head':
       return <HeadPin key="head" follow={o.on} flags={(o.level ?? 0) + 1} />
     case 'zone':
-      return <Platform key={o.id} id={o.id} position={[o.at[0], 0, o.at[1]]} size={o.size} label={o.label} sublabel={o.sublabel} color={o.color} />
+      return <Platform key={o.id} id={o.id} position={[o.at[0], 0, o.at[1]]} size={o.size} label={o.label} sublabel={o.sublabel} tint={o.tint} />
     case 'card':
       return (
         <FileCard
@@ -74,66 +75,134 @@ function renderObject(o: ConceptObject) {
 
 interface ConceptSceneProps {
   concept: Concept
+  variant?: 'card' | 'hero'
 }
 
-export function ConceptScene({ concept }: ConceptSceneProps) {
+const STEP_MS = 3800
+
+function wideScreen() {
+  return typeof matchMedia === 'function' && matchMedia('(min-width: 1024px)').matches
+}
+
+export function ConceptScene({ concept, variant = 'card' }: ConceptSceneProps) {
+  const palette = useScenePalette()
+  const hero = variant === 'hero'
   const [index, setIndex] = useState(0)
-  const [playing, setPlaying] = useState(false)
+  const [playing, setPlaying] = useState(hero)
   const total = concept.steps.length
   const step = concept.steps[index]
 
-  const { bounds, padding } = useMemo(() => {
+  const { bounds, padding, headroom } = useMemo(() => {
     const all = concept.steps.flatMap(s => s.objects)
     const hasPointers = all.some(o => o.kind === 'flag' || o.kind === 'head')
-    return { bounds: boundsOf(all), padding: hasPointers ? 2.6 : 0.4 }
-  }, [concept])
+    const box = boundsOf(all)
+    if (hero && wideScreen())
+      box.minX -= (box.maxX - box.minX + 6) * 0.6
+    const levels = all.map(o => (o as { level?: number }).level ?? 0)
+    return { bounds: box, padding: hasPointers ? 3.2 : 0.4, headroom: Math.max(...levels) }
+  }, [concept, hero])
 
   useEffect(() => {
     if (!playing)
       return
     const timer = window.setTimeout(() => {
-      if (index >= total - 1)
-        setPlaying(false)
-      else setIndex(index + 1)
-    }, 3800)
+      if (index < total - 1)
+        setIndex(index + 1)
+      else if (hero)
+        setIndex(0)
+      else setPlaying(false)
+    }, STEP_MS)
     return () => window.clearTimeout(timer)
-  }, [playing, index, total])
+  }, [playing, index, total, hero])
 
   const go = (next: number) => {
     setPlaying(false)
     setIndex(Math.min(Math.max(next, 0), total - 1))
   }
 
+  const scene = (
+    <Stage bounds={bounds} padding={padding} headroom={headroom}>
+      {step.objects.map(o => renderObject(o, palette))}
+    </Stage>
+  )
+
+  if (hero) {
+    return (
+      <div className="relative h-full w-full">
+        {scene}
+        <div className="pointer-events-none absolute right-4 bottom-4 left-4 flex justify-end">
+          <AnimatePresence mode="wait">
+            <motion.p
+              key={index}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.35 }}
+              className="glass max-w-sm rounded-2xl px-4 py-2.5 text-sm text-text"
+            >
+              <span className="mr-2 font-semibold text-accent">{step.title}</span>
+              {step.command && <code className="font-mono text-xs text-text-muted">{step.command}</code>}
+            </motion.p>
+          </AnimatePresence>
+        </div>
+      </div>
+    )
+  }
+
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
-      <div className="relative h-72 sm:h-80">
-        <Stage bounds={bounds} padding={padding}>
-          {step.objects.map(renderObject)}
-        </Stage>
-        <div className="pointer-events-none absolute top-3 left-3 rounded-full bg-surface/90 px-3 py-1 text-xs font-semibold text-text-muted shadow-sm">
+    <div className="glass overflow-hidden rounded-3xl shadow-[0_24px_60px_-28px_var(--color-glow)]">
+      <div className="relative h-[22rem] sm:h-[26rem]">
+        {scene}
+        <div className="absolute inset-x-4 top-4 flex gap-1.5">
+          {concept.steps.map((s, i) => (
+            <button
+              key={s.title}
+              type="button"
+              aria-label={`Go to step ${i + 1}`}
+              onClick={() => go(i)}
+              className="group h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2 backdrop-blur"
+            >
+              <span
+                className={`block h-full rounded-full bg-accent transition-[width] ease-linear ${i < index ? 'w-full duration-300' : i === index ? (playing ? 'w-full' : 'w-1/3 duration-300') : 'w-0 duration-300'}`}
+                style={i === index && playing ? { transitionDuration: `${STEP_MS}ms` } : undefined}
+              />
+            </button>
+          ))}
+        </div>
+        <div className="pointer-events-none absolute top-8 left-4 mt-1 text-[11px] font-semibold tracking-widest text-text-muted uppercase">
           {`Step ${index + 1} of ${total}`}
         </div>
-        <div className="pointer-events-none absolute right-3 bottom-3 text-[11px] text-text-muted">drag to rotate · scroll to zoom</div>
+        <div className="pointer-events-none absolute right-4 top-8 mt-1 text-[11px] text-text-muted">drag to rotate · scroll to zoom</div>
       </div>
-      <div className="border-t border-border px-5 py-4">
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h3 className="font-display text-lg font-semibold text-text">{step.title}</h3>
-          {step.command && <code className="rounded-md bg-ink px-2 py-0.5 font-mono text-xs text-ink-text">{step.command}</code>}
-        </div>
-        <p className="mt-1.5 min-h-12 text-[15px] leading-relaxed text-text-muted">{step.caption}</p>
+      <div className="relative border-t border-border px-5 py-4">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={index}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.28 }}
+          >
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h3 className="font-display text-xl font-semibold text-text">{step.title}</h3>
+              {step.command && <code className="rounded-lg bg-ink px-2 py-0.5 font-mono text-xs text-ink-text">{step.command}</code>}
+            </div>
+            <p className="mt-1.5 min-h-12 text-[15px] leading-relaxed text-text-muted">{step.caption}</p>
+          </motion.div>
+        </AnimatePresence>
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
           <button
             type="button"
             onClick={() => go(index - 1)}
             disabled={index === 0}
-            className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-text hover:bg-surface-2 disabled:opacity-40"
+            className="rounded-xl border border-border px-3.5 py-1.5 text-sm font-medium text-text transition-colors hover:bg-surface-2 disabled:opacity-40"
           >
             Back
           </button>
           <button
             type="button"
             onClick={() => (index >= total - 1 ? go(0) : go(index + 1))}
-            className="rounded-lg bg-accent px-4 py-1.5 text-sm font-semibold text-white hover:brightness-110"
+            className="rounded-xl bg-accent px-4 py-1.5 text-sm font-semibold text-on-accent shadow-[0_8px_24px_-8px_var(--color-glow)] transition-transform hover:-translate-y-0.5"
           >
             {index >= total - 1 ? 'Start over' : 'Next'}
           </button>
@@ -144,21 +213,10 @@ export function ConceptScene({ concept }: ConceptSceneProps) {
                 setIndex(0)
               setPlaying(p => !p)
             }}
-            className="rounded-lg px-2 py-1.5 text-sm font-medium whitespace-nowrap text-accent hover:bg-accent-soft"
+            className="rounded-xl px-2.5 py-1.5 text-sm font-medium whitespace-nowrap text-accent hover:bg-accent-soft"
           >
             {playing ? 'Pause' : 'Play all'}
           </button>
-          <div className="ml-auto flex gap-1.5">
-            {concept.steps.map((s, i) => (
-              <button
-                key={s.title}
-                type="button"
-                aria-label={`Go to step ${i + 1}`}
-                onClick={() => go(i)}
-                className={`h-2.5 rounded-full transition-all ${i === index ? 'w-6 bg-accent' : 'w-2.5 bg-border hover:bg-text-muted'}`}
-              />
-            ))}
-          </div>
         </div>
       </div>
     </div>

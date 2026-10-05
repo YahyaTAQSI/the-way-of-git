@@ -28,8 +28,8 @@ interface StubProps {
 }
 
 vi.mock('@/components/scene3d/stage', () => ({
-  Stage: ({ children, padding, tilt, bounds }: { children: ReactNode, padding?: number, tilt?: number, bounds: object }) => (
-    <div data-testid="stage" data-padding={padding} data-tilt={tilt} data-bounds={JSON.stringify(bounds)}>{children}</div>
+  Stage: ({ children, padding, tilt, bounds, headroom }: { children: ReactNode, padding?: number, tilt?: number, bounds: object, headroom?: number }) => (
+    <div data-testid="stage" data-padding={padding} data-tilt={tilt} data-headroom={headroom} data-bounds={JSON.stringify(bounds)}>{children}</div>
   ),
 }))
 
@@ -165,7 +165,7 @@ describe('ConceptScene', () => {
         title: 'Two',
         caption: 'second caption',
         objects: [
-          { kind: 'zone', id: 'z', at: [0, 0], size: [3, 2], label: 'Folder', color: '#eee' },
+          { kind: 'zone', id: 'z', at: [0, 0], size: [3, 2], label: 'Folder', tint: 'folder' },
           { kind: 'card', id: 'k', at: [0, 0], text: 'file', tone: 'new', from: [1, 1] },
           { kind: 'card', id: 'k2', at: [1, 0], text: 'file2', tone: 'same' },
           { kind: 'cloud', id: 'cl', at: [0, -3], label: 'cloud', width: 6 },
@@ -175,18 +175,18 @@ describe('ConceptScene', () => {
     ],
   }
 
-  it('steps forwards and backwards with the buttons and dots', () => {
+  it('steps forwards and backwards with the buttons and dots', async () => {
     render(<ConceptScene concept={concept} />)
     expect(screen.getByText('Step 1 of 3')).toBeTruthy()
     expect(screen.getByText('git one')).toBeTruthy()
-    expect(screen.getByTestId('stage').dataset.padding).toBe('2.6')
+    expect(screen.getByTestId('stage').dataset.padding).toBe('3.2')
     expect((screen.getByText('Back') as HTMLButtonElement).disabled).toBe(true)
     fireEvent.click(screen.getByText('Next'))
-    expect(screen.getByText('second caption')).toBeTruthy()
+    expect(await screen.findByText('second caption')).toBeTruthy()
     expect(screen.getByTestId('cloud-cl')).toBeTruthy()
     expect(screen.queryByText('git one')).toBeNull()
     fireEvent.click(screen.getByText('Back'))
-    expect(screen.getByText('first caption')).toBeTruthy()
+    expect(await screen.findByText('first caption')).toBeTruthy()
     fireEvent.click(screen.getByLabelText('Go to step 3'))
     expect(screen.getByText('Start over')).toBeTruthy()
     fireEvent.click(screen.getByText('Start over'))
@@ -214,5 +214,34 @@ describe('ConceptScene', () => {
   it('frames flat zone-only stories tightly', () => {
     render(<ConceptScene concept={CONCEPTS.init} />)
     expect(screen.getByTestId('stage').dataset.padding).toBe('0.4')
+    expect(screen.getByTestId('stage').dataset.headroom).toBe('0')
+  })
+
+  it('leaves headroom for stacked badges', () => {
+    render(<ConceptScene concept={CONCEPTS.remotes} />)
+    expect(screen.getByTestId('stage').dataset.headroom).toBe('1')
+  })
+
+  it('as a hero, plays on a loop with only a caption and leaves room on the left', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true })
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    render(<ConceptScene concept={concept} variant="hero" />)
+    expect(screen.queryByText('Next')).toBeNull()
+    expect(screen.getByText('One')).toBeTruthy()
+    expect(screen.getByText('git one')).toBeTruthy()
+    const bounds = JSON.parse(screen.getByTestId('stage').dataset.bounds as string)
+    expect(bounds.minX).toBeLessThan(-1)
+    act(() => vi.advanceTimersByTime(3800))
+    expect(await screen.findByText('Two')).toBeTruthy()
+    act(() => vi.advanceTimersByTime(3800))
+    expect(await screen.findByText('Three')).toBeTruthy()
+    act(() => vi.advanceTimersByTime(3800))
+    expect(await screen.findByText('One')).toBeTruthy()
+    vi.unstubAllGlobals()
+  })
+
+  it('as a hero on a phone, keeps the scene centered', () => {
+    render(<ConceptScene concept={concept} variant="hero" />)
+    expect(JSON.parse(screen.getByTestId('stage').dataset.bounds as string).minX).toBe(-3)
   })
 })

@@ -68,7 +68,14 @@ export function Terminal({ sandboxId }: TerminalProps) {
   }
 
   return (
-    <div className="flex h-full flex-col rounded-2xl bg-ink font-mono text-[13px] text-ink-text shadow-sm">
+    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-ink font-mono text-[13px] text-ink-text shadow-[0_24px_50px_-30px_var(--color-glow)]">
+      <div className="flex items-center gap-2 border-b border-white/10 bg-ink-2 px-3 py-2">
+        <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
+        <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
+        <span className="h-3 w-3 rounded-full bg-[#28c840]" />
+        <span className="ml-2 text-[11px] tracking-wide text-ink-text/60">~/repo · git sandbox</span>
+        {entry.busy && <span className="ml-auto h-2 w-2 animate-pulse rounded-full bg-[#5ef2ff] shadow-[0_0_10px_#5ef2ff]" />}
+      </div>
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-3 py-2">
         {entry.lines.length === 0 && (
           <p className="text-ink-text/60">
@@ -98,7 +105,7 @@ export function Terminal({ sandboxId }: TerminalProps) {
         ))}
         {entry.busy && <div className="text-ink-text/50">...</div>}
       </div>
-      <div className="flex items-center gap-2 border-t border-white/10 px-3 py-2.5">
+      <div className="flex items-center gap-2 border-t border-white/10 bg-ink-2/60 px-3 py-2.5">
         <span className="text-ink-text/50">{PROMPT}</span>
         <span className="text-[#fbbf77]">$</span>
         <input

@@ -6,11 +6,13 @@ operation except network transport is real git (real SHA-1 objects, real merge/r
 cherry-pick). push/pull/fetch simulate the network by copying git objects directly
 between two in-browser repos, since browsers can't open raw sockets.
 
-## Current state (start here) - last updated 2026-10-03
+## Current state (start here) - last updated 2026-10-05
 - On GitHub: https://github.com/YahyaTAQSI/the-way-of-git (branch `main`, tracks
   `origin/main`). First commit `8d0ed24` contains the whole project.
 - Everything works: all 15 lessons, 3D stories, live History/Files views, phone layout.
-- `npm run check` passes: 186 tests, 100% statements/branches/functions/lines.
+- Two themes with a switch at the bottom of the sidebar: "Toy world" (light, clay 3D) and
+  "Night glass" (dark, neon glass 3D). See "Modern redesign" below.
+- `npm run check` passes: 205 tests, 100% statements/branches/functions/lines.
 - Run it: `npm install`, then `npm run dev`, then open http://localhost:5173.
 - Workflow for any change: edit, `npm run check`, look in the browser for visual changes,
   then commit and push. Never add Co-Authored-By or Claude-Session lines to commits
@@ -21,6 +23,42 @@ between two in-browser repos, since browsers can't open raw sockets.
 Vite + React 19 + TypeScript, react-router 8 (not react-router-dom), Tailwind v4 via
 `@tailwindcss/vite`, zustand, react-three-fiber + drei + three, isomorphic-git +
 @isomorphic-git/lightning-fs.
+
+## Modern redesign (2026-10-05)
+Inspired by sites from awwwards Sites of the Year, mesh3d.gallery (Educational and
+Interactive) and webgpu.com/showcase. Closest matches: Ancient Egypt in 3D (Expeditione),
+Messenger (abeto), Igloo Inc, Xbox Museum, glucas.dev. The user approved a plan and a
+prototype (home + Branches) before the rollout.
+- Themes: tokens in `src/index.css` (`@theme` = light, `[data-theme='dark']` = dark). The
+  theme is set before first paint by an inline script in `index.html` (localStorage key
+  `theme`, else the OS preference) and changed through `src/store/theme-store.ts`.
+  Accent buttons use `text-on-accent` (white in light, dark ink on dark's cyan).
+  `glass` and `glow-ring` are Tailwind v4 `@utility` classes.
+- 3D colors come from `useScenePalette()` in `scene3d/palette.ts` (per-theme lanes, tones,
+  zone tints). `colorForLane(palette, lane)`. Platforms take a `tint`
+  (folder/tray/vault/drawer), not a color.
+- Primitives: clay blocks (light) or neon-edged glass with a glowing core (dark), gentle
+  float plus hover lift; edges are curved `TubeGeometry` rebuilt only when endpoints move
+  (drei `<Line>` did not render, so it was dropped) with a flowing light dot; platforms get
+  models (folder cover + tab, open box, vault wall + door, drawer front).
+- Floating labels: our own badge layer (`badge.tsx` + `badge-store.ts`). Badges register
+  in a store from inside the 3D tree and a DOM layer over the canvas positions them each
+  frame and scales them with distance. drei `<Html>` was removed because it threw
+  "removeChild" errors in production on every page change. The HEAD badge is start-aligned
+  to the right of its beacon so it never collides with branch badges on the left.
+- Stage: sky gradient texture as background, Lightformer environment for reflections,
+  light world (soft shadows, sparkles) or night world (reflective floor on wide screens,
+  grid, stars, colored lights), Bloom + Vignette, slower camera fly-in, `headroom` prop to
+  fit tall badge stacks.
+- UI: floating glass sidebar and panels, drifting color blobs, `motion` page transitions,
+  `Reveal` scroll fade-ins, story player with a progress timeline, terminal window chrome,
+  full-screen hero (scene shifts right only on screens 1024px+, stacks below on phones).
+- 3D views are lazy-loaded through `components/lazy-3d.tsx`: first download went from
+  ~2 MB to ~740 KB; the 1.2 MB 3D chunk streams in after.
+- Tests: GPU-only pieces (EffectComposer, Environment, MeshReflectorMaterial) are mocked
+  in `scene3d.test.tsx`; `setup-ui.ts` adds IntersectionObserver, a 2D canvas context and
+  `MotionGlobalConfig.skipAnimations`. Animated captions need `findBy*`, and fake timers
+  need `shouldAdvanceTime: true` so waitFor still polls.
 
 ## Early status (first session, kept for history)
 - Scaffolding, command interpreter, 3D graph, terminal UI: all built (~20 files).
@@ -155,8 +193,7 @@ Ideas the user has not decided on yet. Ask before starting any of them.
 - Test in Safari, Firefox and on a real phone (only Chrome has been checked).
 - Phone: lesson 3D stories with three side-by-side platforms (staging, gitignore) are
   small but readable. A vertical layout per story would fix it.
-- First load downloads about 1.6 MB of JavaScript (mostly three.js). Code-splitting the 3D
-  parts would speed up the first visit.
+- Main bundle is still ~740 KB, mostly isomorphic-git. It could be lazy-loaded too.
 - Known simplifications: cherry-pick and rebase cancel on conflict instead of stopping
   mid-way; reverting a merge commit is not supported.
 

@@ -15,7 +15,7 @@ vi.mock('@react-three/fiber', async (importOriginal) => {
 describe('Stage', () => {
   it('opens a canvas with the camera above the middle of the scene', () => {
     render(<Stage bounds={{ minX: 0, maxX: 4, minZ: 0, maxZ: 2 }}><mesh /></Stage>)
-    expect(JSON.parse(screen.getByTestId('canvas').dataset.camera as string)).toEqual({ position: [2, 8, 10], fov: 40 })
+    expect(JSON.parse(screen.getByTestId('canvas').dataset.camera as string)).toEqual({ position: [6, 16, 23], fov: 38 })
   })
 })
 
