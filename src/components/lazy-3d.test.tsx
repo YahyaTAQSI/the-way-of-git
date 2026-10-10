@@ -19,7 +19,7 @@ describe('3D views load on demand', () => {
       <>
         <ConceptScene concept={CONCEPTS.branching} />
         <ConceptScene concept={CONCEPTS.merging} variant="hero" />
-        <CommitGraphCanvas graph={{ commits: [], refs: [], head: { oid: null, branch: null, detached: false } }} />
+        <CommitGraphCanvas graph={{ commits: [], refs: [], head: { oid: null, branch: null, detached: false } }} initialized={false} />
         <FileAreasCanvas files={[]} initialized />
       </>,
     )

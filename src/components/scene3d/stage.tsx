@@ -1,4 +1,4 @@
-import { Environment, Grid, Lightformer, MeshReflectorMaterial, OrbitControls, Sparkles, Stars } from '@react-three/drei'
+import { Environment, Grid, Lightformer, MeshReflectorMaterial, OrbitControls } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
 import type { ReactNode } from 'react'
@@ -8,7 +8,8 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { BadgeLayer } from './badge'
 import { BadgeContext, BadgeStore } from './badge-store'
 import { prefersReducedMotion, type ScenePalette, useScenePalette } from './palette'
-import { RegistryProvider } from './registry'
+import { RegistryProvider, type Vec3 } from './registry'
+import { Twinkles } from './twinkles'
 
 export interface Bounds {
   minX: number
@@ -18,6 +19,8 @@ export interface Bounds {
 }
 
 const FOV = 38
+const DUST: Vec3 = [24, 8, 16]
+const STAR_SHELL: [number, number] = [38, 64]
 const desiredTarget = new Vector3()
 const desiredCamera = new Vector3()
 
@@ -101,7 +104,7 @@ function LightWorld({ cx, cz }: { cx: number, cz: number }) {
         <planeGeometry args={[90, 90]} />
         <shadowMaterial opacity={0.13} />
       </mesh>
-      <Sparkles position={[cx, 3, cz]} count={45} scale={[24, 8, 16]} size={3} speed={0.25} color="#ffffff" opacity={0.7} />
+      <Twinkles center={[cx, 0, cz]} count={45} size={0.14} color="#ffffff" spread={DUST} />
     </>
   )
 }
@@ -112,7 +115,7 @@ function NightWorld({ cx, cz, reflective }: { cx: number, cz: number, reflective
       <ambientLight intensity={0.25} />
       <directionalLight position={[cx + 5, 12, cz + 7]} intensity={0.7} color="#b8d4ff" />
       <pointLight position={[cx - 6, 4, cz + 3]} intensity={30} color="#5ef2ff" distance={22} />
-      <pointLight position={[cx + 6, 4, cz - 3]} intensity={26} color="#ff4fd8" distance={22} />
+      <pointLight position={[cx + 6, 7, cz - 4]} intensity={12} color="#ff4fd8" distance={20} />
       <Environment resolution={128} frames={1}>
         <Lightformer form="rect" intensity={3} position={[0, 6, 5]} scale={[10, 2, 1]} color="#5ef2ff" />
         <Lightformer form="rect" intensity={2.5} position={[-6, 2, -4]} scale={[4, 6, 1]} color="#ff4fd8" />
@@ -156,8 +159,8 @@ function NightWorld({ cx, cz, reflective }: { cx: number, cz: number, reflective
         fadeStrength={1.6}
         infiniteGrid
       />
-      <Stars radius={60} depth={30} count={1800} factor={3} saturation={0.6} fade speed={0.6} />
-      <Sparkles position={[cx, 3, cz]} count={60} scale={[24, 8, 16]} size={2.5} speed={0.3} color="#5ef2ff" opacity={0.8} />
+      <Twinkles center={[cx, -2, cz]} count={900} size={0.45} color="#cfe6ff" shell={STAR_SHELL} glow />
+      <Twinkles center={[cx, 0, cz]} count={60} size={0.12} color="#5ef2ff" spread={DUST} glow />
     </>
   )
 }

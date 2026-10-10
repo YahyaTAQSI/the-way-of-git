@@ -188,9 +188,11 @@ describe('reduced motion', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }))
     vi.resetModules()
     const still = await import('./primitives')
+    const { Twinkles: StillTwinkles } = await import('./twinkles')
     const { RegistryProvider: Provider } = await import('./registry')
     const renderer = await ReactThreeTestRenderer.create(
       <Provider>
+        <StillTwinkles center={[0, 0, 0]} count={5} size={0.1} color="#fff" spread={[2, 2, 2]} />
         <still.CommitBlock id="a" position={[0, 0, 0]} color="#fff" label="a" highlight />
         <still.CommitBlock id="b" position={[3, 0, 0]} color="#fff" label="b" />
         <still.Edge from="a" to="b" />
@@ -200,6 +202,7 @@ describe('reduced motion', () => {
     await frames(renderer, 30)
     const dots = renderer.scene.findAll(node => node.instance instanceof Mesh && node.props.visible === false && !(node.instance.geometry instanceof TubeGeometry))
     expect(dots.every(node => !(node.instance as Mesh).visible)).toBe(true)
+    expect(renderer.scene.children[0].instance.rotation.y).toBe(0)
   })
 })
 

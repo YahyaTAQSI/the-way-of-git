@@ -1,14 +1,15 @@
 import { motion } from 'motion/react'
 import { Link } from 'react-router'
 import { ConceptScene } from '@/components/lazy-3d'
+import { BoxIcon, FolderIcon, HistoryIcon } from '@/components/icons/place-icons'
 import { Reveal } from '@/components/layout/reveal'
 import { CONCEPTS } from '@/lib/concepts'
 import { ALL_TOPICS, TOPIC_GROUPS } from '@/lib/topics'
 
 const PLACES = [
-  { emoji: '📁', title: 'Your folder', tag: 'working directory', body: 'The files you actually open and edit. Changing them does not save anything in git yet.', tone: 'bg-accent-soft' },
-  { emoji: '📦', title: 'Staging area', tag: 'the index', body: 'A box where you put the changes you want in your next snapshot. You fill it with git add.', tone: 'bg-accent-2-soft' },
-  { emoji: '📚', title: 'Saved history', tag: 'the repository', body: 'Every snapshot you sealed with git commit, kept forever, each with its own unique id.', tone: 'bg-surface-2' },
+  { Icon: FolderIcon, title: 'Your folder', tag: 'working directory', body: 'The files you actually open and edit. Changing them does not save anything in git yet.', tone: 'bg-accent-soft text-accent' },
+  { Icon: BoxIcon, title: 'Staging area', tag: 'the index', body: 'A box where you put the changes you want in your next snapshot. You fill it with git add.', tone: 'bg-accent-2-soft text-accent-2' },
+  { Icon: HistoryIcon, title: 'Saved history', tag: 'the repository', body: 'Every snapshot you sealed with git commit, kept forever, each with its own unique id.', tone: 'bg-surface-2 text-text' },
 ]
 
 const GLOSSARY = [
@@ -68,7 +69,7 @@ export function IntroPage() {
           {PLACES.map((place, index) => (
             <div key={place.title} className="contents">
               <div className="glass rounded-3xl p-5 transition-all duration-300 hover:-translate-y-1 hover:glow-ring">
-                <div className={`flex h-14 w-14 items-center justify-center rounded-2xl text-3xl ${place.tone}`}>{place.emoji}</div>
+                <div className={`flex h-14 w-14 items-center justify-center rounded-2xl ${place.tone}`}><place.Icon className="h-7 w-7" /></div>
                 <h3 className="mt-3 font-display text-xl font-semibold text-text">{place.title}</h3>
                 <p className="text-xs font-medium tracking-wide text-text-muted uppercase">{place.tag}</p>
                 <p className="mt-2 text-[15px] leading-relaxed text-text-muted">{place.body}</p>

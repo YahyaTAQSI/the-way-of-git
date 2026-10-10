@@ -184,7 +184,7 @@ export function TopicPage({ id, title, summary, seed, tryCommands, children }: T
         </div>
         <div className="h-80 overflow-hidden rounded-2xl border border-border shadow-[0_20px_50px_-30px_var(--color-glow)] lg:h-[56%] lg:min-h-72">
           {view === 'history'
-            ? <CommitGraphCanvas graph={entry?.graph ?? EMPTY_GRAPH} />
+            ? <CommitGraphCanvas graph={entry?.graph ?? EMPTY_GRAPH} initialized={entry?.initialized ?? false} />
             : <FileAreasCanvas files={entry?.files ?? []} initialized={entry?.initialized ?? false} />}
         </div>
         <div className="min-h-0 flex-1">

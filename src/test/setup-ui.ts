@@ -65,6 +65,7 @@ Object.defineProperty(globalThis, 'IntersectionObserver', { value: FakeIntersect
 
 const fake2d = {
   createLinearGradient: () => ({ addColorStop: () => undefined }),
+  createRadialGradient: () => ({ addColorStop: () => undefined }),
   fillRect: () => undefined,
   fillStyle: '',
 }

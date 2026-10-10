@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react'
 import { colorForLane, useScenePalette } from '@/components/scene3d/palette'
+import { FolderIcon, SnapshotIcon } from '@/components/icons/place-icons'
 import { CommitBlock, Edge, Flag, HeadPin } from '@/components/scene3d/primitives'
 import { Stage, type Bounds } from '@/components/scene3d/stage'
 import type { GraphCommit, GraphModel } from '@/lib/git/types'
 
 interface CommitGraphCanvasProps {
   graph: GraphModel
+  initialized: boolean
 }
 
 const X_SPACING = 2.1
@@ -34,7 +36,7 @@ function layout(graph: GraphModel) {
   return { positions, flags, levels, bounds }
 }
 
-export function CommitGraphCanvas({ graph }: CommitGraphCanvasProps) {
+export function CommitGraphCanvas({ graph, initialized }: CommitGraphCanvasProps) {
   const { positions, flags, levels, bounds } = useMemo(() => layout(graph), [graph])
   const [selected, setSelected] = useState<GraphCommit | null>(null)
   const palette = useScenePalette()
@@ -79,14 +81,32 @@ export function CommitGraphCanvas({ graph }: CommitGraphCanvasProps) {
       </Stage>
 
       {graph.commits.length === 0 && (
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 text-center text-sm text-text-muted">
-          <span className="text-3xl">📷</span>
-          <span>No snapshots yet.</span>
-          <span>
-            Run
-            <code className="mx-1 rounded bg-accent-soft px-1.5 py-0.5 font-mono text-accent">git init</code>
-            then commit to see your history appear here.
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center text-sm text-text-muted">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+            {initialized ? <SnapshotIcon className="h-6 w-6" /> : <FolderIcon className="h-6 w-6" />}
           </span>
+          {initialized
+            ? (
+                <>
+                  <span className="font-semibold text-text">Repository created. No snapshots yet.</span>
+                  <span>
+                    Save your first one with
+                    <code className="mx-1 rounded bg-accent-soft px-1.5 py-0.5 font-mono whitespace-nowrap text-accent">git add .</code>
+                    and
+                    <code className="mx-1 rounded bg-accent-soft px-1.5 py-0.5 font-mono whitespace-nowrap text-accent">git commit -m "first"</code>
+                  </span>
+                </>
+              )
+            : (
+                <>
+                  <span className="font-semibold text-text">No repository yet.</span>
+                  <span>
+                    Run
+                    <code className="mx-1 rounded bg-accent-soft px-1.5 py-0.5 font-mono text-accent">git init</code>
+                    to create one.
+                  </span>
+                </>
+              )}
         </div>
       )}
 

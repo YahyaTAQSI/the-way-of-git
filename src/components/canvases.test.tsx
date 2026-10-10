@@ -64,7 +64,7 @@ describe('CommitGraphCanvas', () => {
   }
 
   it('draws every commit, edge, flag and the HEAD pin above the flags', () => {
-    render(<CommitGraphCanvas graph={graph} />)
+    render(<CommitGraphCanvas graph={graph} initialized />)
     expect(screen.getByTestId('edge-aaaaaaa1-bbbbbbb2')).toBeTruthy()
     expect(screen.getByTestId('edge-bbbbbbb2-ccccccc3')).toBeTruthy()
     expect(screen.getByTestId('commit-ccccccc3').dataset.highlight).toBe('true')
@@ -73,11 +73,11 @@ describe('CommitGraphCanvas', () => {
     expect(screen.getByTestId('flag-flag:remote-branch:origin/main').dataset).toMatchObject({ variant: 'remote', level: '1' })
     expect(screen.getByTestId('flag-flag:tag:v1').textContent).toBe('tag v1')
     expect(screen.getByTestId('head').dataset.flags).toBe('2')
-    expect(screen.queryByText('No snapshots yet.')).toBeNull()
+    expect(screen.queryByText('Repository created. No snapshots yet.')).toBeNull()
   })
 
   it('explains each snapshot in plain words when clicked', () => {
-    render(<CommitGraphCanvas graph={graph} />)
+    render(<CommitGraphCanvas graph={graph} initialized />)
     fireEvent.click(screen.getByTestId('commit-aaaaaaa1'))
     expect(screen.getByText('The very first snapshot.')).toBeTruthy()
     fireEvent.click(screen.getByTestId('commit-bbbbbbb2'))
@@ -89,10 +89,13 @@ describe('CommitGraphCanvas', () => {
   })
 
   it('shows the empty state and the detached HEAD warning', () => {
-    const { rerender } = render(<CommitGraphCanvas graph={{ commits: [], refs: [], head: { oid: null, branch: null, detached: false } }} />)
-    expect(screen.getByText('No snapshots yet.')).toBeTruthy()
+    const empty = { commits: [], refs: [], head: { oid: null, branch: null, detached: false } }
+    const { rerender } = render(<CommitGraphCanvas graph={empty} initialized={false} />)
+    expect(screen.getByText('No repository yet.')).toBeTruthy()
+    rerender(<CommitGraphCanvas graph={empty} initialized />)
+    expect(screen.getByText('Repository created. No snapshots yet.')).toBeTruthy()
     expect(screen.queryByTestId('head')).toBeNull()
-    rerender(<CommitGraphCanvas graph={{ commits: [commit('aaaaaaa1', [])], refs: [], head: { oid: 'aaaaaaa1', branch: null, detached: true } }} />)
+    rerender(<CommitGraphCanvas graph={{ commits: [commit('aaaaaaa1', [])], refs: [], head: { oid: 'aaaaaaa1', branch: null, detached: true } }} initialized />)
     expect(screen.getByText(/Detached HEAD/)).toBeTruthy()
     expect(screen.getByTestId('head').dataset.flags).toBe('0')
   })
