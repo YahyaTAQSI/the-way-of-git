@@ -5,6 +5,7 @@ import { buildGraph } from '@/lib/git/graph'
 import { Sandbox } from '@/lib/git/sandbox'
 import { forgetRemotes } from '@/lib/git/remote-registry'
 import type { FileState, GraphModel, TerminalLine } from '@/lib/git/types'
+import { useProgressStore } from './progress-store'
 
 export type SeedFn = (sandbox: Sandbox) => Promise<void>
 
@@ -86,6 +87,7 @@ export const useSandboxStore = create<SandboxStoreState>((set, get) => ({
         [id]: { ...state.entries[id], busy: true, lines: [...state.entries[id].lines, makeLine('input', input)] },
       },
     }))
+    useProgressStore.getState().markTried(id)
 
     try {
       const outputs = await runCommand(entry.sandbox, input)

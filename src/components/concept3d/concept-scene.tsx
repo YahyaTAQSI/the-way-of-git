@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { colorForLane, type ScenePalette, useScenePalette } from '@/components/scene3d/palette'
 import { describeStep } from '@/components/describe'
 import { type Bounds, type SceneKit, useSceneKit } from '@/components/scene-kit'
+import { stackZones } from './stack-zones'
 import type { Concept, ConceptObject } from './types'
 
 function boundsOf(objects: ConceptObject[]): Bounds {
@@ -77,6 +78,7 @@ function renderObject(o: ConceptObject, palette: ScenePalette, kit: SceneKit) {
 interface ConceptSceneProps {
   concept: Concept
   variant?: 'card' | 'hero'
+  onFinish?: () => void
 }
 
 const STEP_MS = 3800
@@ -85,11 +87,13 @@ function wideScreen() {
   return typeof matchMedia === 'function' && matchMedia('(min-width: 1024px)').matches
 }
 
-export function ConceptScene({ concept, variant = 'card' }: ConceptSceneProps) {
+export function ConceptScene({ concept: source, variant = 'card', onFinish }: ConceptSceneProps) {
   const palette = useScenePalette()
   const kit = useSceneKit()
   const { Stage } = kit
   const hero = variant === 'hero'
+  const concept = useMemo(() => (kit.flat && !hero ? stackZones(source) : source), [kit.flat, hero, source])
+  const stacked = concept !== source
   const [index, setIndex] = useState(0)
   const [playing, setPlaying] = useState(hero)
   const total = concept.steps.length
@@ -117,6 +121,11 @@ export function ConceptScene({ concept, variant = 'card' }: ConceptSceneProps) {
     }, STEP_MS)
     return () => window.clearTimeout(timer)
   }, [playing, index, total, hero])
+
+  useEffect(() => {
+    if (!hero && index === total - 1)
+      onFinish?.()
+  }, [hero, index, total, onFinish])
 
   const go = (next: number) => {
     setPlaying(false)
@@ -154,7 +163,7 @@ export function ConceptScene({ concept, variant = 'card' }: ConceptSceneProps) {
 
   return (
     <div className="glass overflow-hidden rounded-3xl shadow-[0_24px_60px_-28px_var(--color-glow)]">
-      <div className={`relative ${kit.flat ? 'flex max-h-[26rem] min-h-56 flex-col px-2 pt-12 pb-2' : 'h-[22rem] sm:h-[26rem]'}`}>
+      <div className={`relative ${kit.flat ? `flex ${stacked ? 'max-h-[40rem]' : 'max-h-[26rem]'} min-h-56 flex-col px-2 pt-12 pb-2` : 'h-[22rem] sm:h-[26rem]'}`}>
         {scene}
         <div className="absolute inset-x-4 top-4 flex gap-1.5">
           {concept.steps.map((s, i) => (

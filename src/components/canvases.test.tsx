@@ -263,6 +263,12 @@ describe('ConceptScene', () => {
     expect(screen.queryByText(/drag to rotate/)).toBeNull()
   })
 
+  it('as a flat card, stacks area-only stories and lets the box grow taller', () => {
+    const areas: Concept = { analogy: '', steps: [{ title: 'One', caption: '', objects: [{ kind: 'zone', id: 'z', at: [0, 0], size: [3, 3], label: 'Folder', tint: 'folder' }] }] }
+    baseRender(<SceneKitContext.Provider value={{ ...kit3d, flat: true }}><ConceptScene concept={areas} /></SceneKitContext.Provider>)
+    expect(screen.getByTestId('stage').parentElement?.className).toContain('max-h-[40rem]')
+  })
+
   it('as a hero on a phone, keeps the scene centered', () => {
     render(<ConceptScene concept={concept} variant="hero" />)
     expect(JSON.parse(screen.getByTestId('stage').dataset.bounds as string).minX).toBe(-3)

@@ -1,5 +1,7 @@
 import { Link, NavLink } from 'react-router'
+import { ResetProgress } from '@/components/progress/reset-progress'
 import { ALL_TOPICS, TOPIC_GROUPS } from '@/lib/topics'
+import { useProgressStore } from '@/store/progress-store'
 import { ThemeToggle } from './theme-toggle'
 import { ViewToggle } from './view-toggle'
 
@@ -8,6 +10,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({ onNavigate }: SidebarProps) {
+  const done = useProgressStore(state => state.done)
   return (
     <nav className="glass flex h-full w-68 shrink-0 flex-col overflow-y-auto rounded-r-3xl px-4 py-6 lg:rounded-3xl">
       <Link to="/" onClick={onNavigate} className="mb-7 flex items-center gap-2.5 px-2">
@@ -30,6 +33,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
           <div className="flex flex-col gap-0.5">
             {group.topics.map((topic) => {
               const number = ALL_TOPICS.findIndex(t => t.id === topic.id) + 1
+              const finished = done.includes(topic.id)
               return (
                 <NavLink
                   key={topic.id}
@@ -45,12 +49,13 @@ export function Sidebar({ onNavigate }: SidebarProps) {
                     <>
                       <span
                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
-                          isActive ? 'bg-accent text-on-accent' : 'bg-surface-2 text-text-muted'
+                          isActive || finished ? 'bg-accent text-on-accent' : 'bg-surface-2 text-text-muted'
                         }`}
                       >
-                        {number}
+                        {finished ? '✓' : number}
                       </span>
                       {topic.label}
+                      {finished && <span className="sr-only">(done)</span>}
                     </>
                   )}
                 </NavLink>
@@ -60,6 +65,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
         </div>
       ))}
       <div className="mt-auto space-y-2 pt-4">
+        <ResetProgress />
         <ViewToggle />
         <ThemeToggle />
       </div>

@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { CommitGraphCanvas, ConceptScene, FileAreasCanvas } from '@/components/lazy-3d'
+import { LessonDone } from '@/components/progress/lesson-done'
 import { Terminal } from '@/components/terminal/terminal'
 import { CONCEPTS } from '@/lib/concepts'
 import { ALL_TOPICS, TOPIC_GROUPS, type TopicGroup } from '@/lib/topics'
 import type { SeedFn } from '@/store/sandbox-store'
+import { useProgressStore } from '@/store/progress-store'
 import { useSandboxStore } from '@/store/sandbox-store'
 import { Link } from 'react-router'
 
@@ -30,6 +32,8 @@ export function TopicPage({ id, title, summary, seed, tryCommands, children }: T
   const entry = useSandboxStore(state => state.entries[id])
   const [view, setView] = useState<View>(FILES_FIRST.has(id) ? 'files' : 'history')
   const [done, setDone] = useState<Set<number>>(() => new Set())
+  const markStory = useProgressStore(state => state.markStory)
+  const finishStory = useCallback(() => markStory(id), [markStory, id])
 
   const concept = CONCEPTS[id]
   const group = TOPIC_GROUPS.find(g => g.topics.some(t => t.id === id)) as TopicGroup
@@ -61,7 +65,7 @@ export function TopicPage({ id, title, summary, seed, tryCommands, children }: T
             </p>
           </div>
           <h2 className="mt-8 mb-3 text-xs font-semibold tracking-widest text-text-muted uppercase">See it step by step</h2>
-          <ConceptScene key={id} concept={concept} />
+          <ConceptScene key={id} concept={concept} onFinish={finishStory} />
 
           <h2 className="mt-10 mb-3 text-xs font-semibold tracking-widest text-text-muted uppercase">How it works</h2>
           <div className="prose-topic space-y-4 text-[15px] leading-relaxed text-text">{children}</div>
@@ -110,6 +114,8 @@ export function TopicPage({ id, title, summary, seed, tryCommands, children }: T
               })}
             </ol>
           </div>
+
+          <LessonDone id={id} hint="It ticks itself once you reach the last step of the story and run a command." />
 
           {next && (
             <Link

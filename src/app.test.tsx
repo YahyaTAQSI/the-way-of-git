@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { ALL_TOPICS } from './lib/topics'
+import { useProgressStore } from './store/progress-store'
 import { useSandboxStore } from './store/sandbox-store'
 import { useViewModeStore } from './store/view-mode-store'
 
@@ -61,10 +62,36 @@ describe('home page', () => {
   })
 })
 
+describe('progress on the home page', () => {
+  it('offers to continue, ticks finished lesson cards, and celebrates when all are done', async () => {
+    act(() => {
+      useProgressStore.getState().reset()
+      useProgressStore.getState().setDone('init', true)
+    })
+    await openAt('/')
+    const next = screen.getByText('Continue: Staging & commits →')
+    expect(next.getAttribute('href')).toBe('/staging-and-commits')
+    expect(screen.getAllByText('(done)').length).toBeGreaterThan(0)
+    act(() => {
+      for (const topic of ALL_TOPICS)
+        useProgressStore.getState().setDone(topic.id, topic.id !== 'intro')
+    })
+    expect(screen.getByText('Every lesson done. Nice work!')).toBeTruthy()
+    act(() => useProgressStore.getState().setDone('tags', false))
+    fireEvent.click(screen.getByText('Continue: Tags →'))
+    expect(useProgressStore.getState().done).toContain('intro')
+    act(() => useProgressStore.getState().reset())
+  })
+})
+
 describe('pull requests page', () => {
   it('shows the flow, the habits and a link to the next lesson', async () => {
     await openAt('/pull-requests')
     expect(screen.getByText('The usual flow')).toBeTruthy()
+    expect(screen.getByText('Not done yet')).toBeTruthy()
+    fireEvent.click(screen.getByText('Next lesson').closest('a') as HTMLElement)
+    expect(useProgressStore.getState().done).toContain('pull-requests')
+    act(() => useProgressStore.getState().reset())
     expect(screen.getByText('Habits that make it work well')).toBeTruthy()
     expect(screen.getByTestId('concept')).toBeTruthy()
     expect(screen.getByText('Next lesson').closest('a')?.getAttribute('href')).toBe('/tags')

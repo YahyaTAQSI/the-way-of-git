@@ -4,12 +4,13 @@ import { describe, expect, it, vi } from 'vitest'
 import { TopicPage } from './topic-page'
 import type { Sandbox } from '@/lib/git/sandbox'
 import { seedLinearHistory } from '@/lib/git/seed-helpers'
+import { useProgressStore } from '@/store/progress-store'
 import { useSandboxStore } from '@/store/sandbox-store'
 
 vi.mock('@/components/scene3d/kit', () => ({ kit3d: { flat: false } }))
 vi.mock('@/components/flat2d/kit', () => ({ kit2d: { flat: true } }))
 vi.mock('@/components/concept3d/concept-scene', () => ({
-  ConceptScene: ({ concept }: { concept: { steps: unknown[] } }) => <div data-testid="concept">{`${concept.steps.length} steps`}</div>,
+  ConceptScene: ({ concept, onFinish }: { concept: { steps: unknown[] }, onFinish: () => void }) => <button type="button" data-testid="concept" onClick={onFinish}>{`${concept.steps.length} steps`}</button>,
 }))
 vi.mock('@/components/graph3d/commit-graph-canvas', () => ({
   CommitGraphCanvas: ({ graph }: { graph: { commits: unknown[] } }) => <div data-testid="history">{`${graph.commits.length} commits`}</div>,
@@ -47,6 +48,9 @@ describe('TopicPage', () => {
     expect((await screen.findByTestId('history')).textContent).toMatch(/commits/)
     await waitFor(() => expect(screen.getByTestId('history').textContent).toBe('1 commits'))
     expect(screen.getByText('Merging').closest('a')?.getAttribute('href')).toBe('/merging')
+    fireEvent.click(screen.getByTestId('concept'))
+    expect(useProgressStore.getState().story).toContain('branching')
+    expect(screen.getByText('Not done yet')).toBeTruthy()
   })
 
   it('opens on the Files view for file-focused lessons and switches tabs', async () => {

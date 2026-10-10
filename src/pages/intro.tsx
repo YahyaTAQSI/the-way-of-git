@@ -3,6 +3,8 @@ import { Link } from 'react-router'
 import { ConceptScene } from '@/components/lazy-3d'
 import { BoxIcon, FolderIcon, HistoryIcon } from '@/components/icons/place-icons'
 import { Reveal } from '@/components/layout/reveal'
+import { LessonDone } from '@/components/progress/lesson-done'
+import { useProgressStore } from '@/store/progress-store'
 import { useViewModeStore } from '@/store/view-mode-store'
 import { CONCEPTS } from '@/lib/concepts'
 import { ALL_TOPICS, TOPIC_GROUPS } from '@/lib/topics'
@@ -26,6 +28,12 @@ const GLOSSARY = [
 
 export function IntroPage() {
   const flat = useViewModeStore(state => state.mode) === '2d'
+  const done = useProgressStore(state => state.done)
+  const setDone = useProgressStore(state => state.setDone)
+  const lessons = ALL_TOPICS.filter(t => t.id !== 'intro')
+  const started = lessons.some(t => done.includes(t.id))
+  const upNext = lessons.find(t => !done.includes(t.id))
+  const finishIntro = () => setDone('intro', true)
   return (
     <div className="h-full overflow-y-auto p-2 lg:p-0">
       <section className="glass relative flex flex-col overflow-hidden rounded-3xl lg:block lg:h-[calc(100vh-1.5rem)] lg:min-h-[560px]">
@@ -54,9 +62,13 @@ export function IntroPage() {
             experience needed to follow along.
           </p>
           <div className="pointer-events-auto mt-8 flex flex-wrap gap-3">
-            <Link to="/init" className="rounded-2xl bg-accent px-6 py-3.5 font-semibold text-on-accent shadow-[0_14px_34px_-10px_var(--color-glow)] transition-transform hover:-translate-y-0.5">
-              Start lesson 1 →
-            </Link>
+            {upNext
+              ? (
+                  <Link to={upNext.path} onClick={finishIntro} className="rounded-2xl bg-accent px-6 py-3.5 font-semibold text-on-accent shadow-[0_14px_34px_-10px_var(--color-glow)] transition-transform hover:-translate-y-0.5">
+                    {started ? `Continue: ${upNext.label} →` : 'Start lesson 1 →'}
+                  </Link>
+                )
+              : <span className="rounded-2xl bg-accent-soft px-6 py-3.5 font-semibold text-accent">Every lesson done. Nice work!</span>}
             <a href="#path" className="glass rounded-2xl px-6 py-3.5 font-semibold text-text transition-all hover:glow-ring">
               See all lessons
             </a>
@@ -106,7 +118,10 @@ export function IntroPage() {
                       className="glass group block h-full rounded-3xl p-4 transition-all duration-300 hover:-translate-y-1 hover:glow-ring"
                     >
                       <div className="flex items-center gap-2">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent">{number}</span>
+                        <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${done.includes(topic.id) ? 'bg-accent text-on-accent' : 'bg-accent-soft text-accent'}`}>
+                          {done.includes(topic.id) ? '✓' : number}
+                        </span>
+                        {done.includes(topic.id) && <span className="sr-only">(done)</span>}
                         <span className="font-semibold text-text group-hover:text-accent">{topic.label}</span>
                       </div>
                       <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-text-muted">{analogy}</p>
@@ -142,6 +157,8 @@ export function IntroPage() {
             "Start over" always gives you a clean sandbox.
           </p>
         </div>
+
+        <LessonDone id="intro" hint="It ticks itself when you start the next lesson." />
       </div>
     </div>
   )

@@ -16,7 +16,7 @@ between two in-browser repos, since browsers can't open raw sockets.
   `.github/workflows/deploy.yml` on every push to main).
 - 3D quality adjusts itself and a 2D view exists for devices without a GPU. See
   "Speed and the 2D view" below.
-- `npm run check` passes: 239 tests, 100% statements/branches/functions/lines.
+- `npm run check` passes: 252 tests, 100% statements/branches/functions/lines.
 - Run it: `npm install`, then `npm run dev`, then open http://localhost:5173.
 - Workflow for any change: edit, `npm run check`, look in the browser for visual changes,
   then commit and push. Never add Co-Authored-By or Claude-Session lines to commits
@@ -44,6 +44,15 @@ between two in-browser repos, since browsers can't open raw sockets.
 - Screen readers: every scene (`Stage`, both kits) is `role="img"` with a written
   description from `components/describe.ts` (story step, live history, the three file
   places).
+- In 2D, stories whose commits and files all sit inside areas are stacked vertically and
+  widened (`concept3d/stack-zones.ts`) so text is about twice as big.
+- Lesson progress (`store/progress-store.ts`, saved as `lesson-progress`): a lesson ticks
+  itself when its story reaches the last step (ConceptScene `onFinish`) and a command has
+  run in its sandbox (`sandbox-store` run calls `markTried`). "What is git?" and "Pull
+  requests" tick when you follow their next-lesson link. Every lesson has a done box
+  (`progress/lesson-done.tsx`), the sidebar shows ticks plus "Reset progress" with a
+  confirm step (`progress/reset-progress.tsx`), and the home page offers "Continue".
+  Unticking by hand sticks: auto-ticking only happens when a condition is newly met.
 - Fixed with it: commits reachable only as a merge's second parent got no lane (NaN
   position). `lib/git/graph.ts` now gives them their own lane.
 

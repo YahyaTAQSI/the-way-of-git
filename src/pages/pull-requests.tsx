@@ -1,4 +1,6 @@
 import { Link } from 'react-router'
+import { LessonDone } from '@/components/progress/lesson-done'
+import { useProgressStore } from '@/store/progress-store'
 import { ConceptScene } from '@/components/lazy-3d'
 import { CONCEPTS } from '@/lib/concepts'
 
@@ -19,6 +21,7 @@ const HABITS = [
 ]
 
 export function PullRequestsPage() {
+  const setDone = useProgressStore(state => state.setDone)
   const concept = CONCEPTS['pull-requests']
   return (
     <div className="glass h-full overflow-y-auto rounded-3xl">
@@ -83,8 +86,11 @@ export function PullRequestsPage() {
           about how each change is shaped.
         </p>
 
+        <LessonDone id="pull-requests" hint="It ticks itself when you go on to the next lesson." />
+
         <Link
           to="/tags"
+          onClick={() => setDone('pull-requests', true)}
           className="group mt-8 mb-4 flex items-center justify-between rounded-3xl border border-border bg-surface-2 px-5 py-4 transition-all hover:glow-ring"
         >
           <span>
