@@ -187,9 +187,11 @@ Bugs the coverage push found and fixed:
 
 ## Next steps (pick up here)
 Ideas the user has not decided on yet. Ask before starting any of them.
-- Publish online so others can use it (GitHub Pages, Netlify or Vercel). Needs a SPA
-  fallback for react-router routes (for GitHub Pages: a 404.html copy of index.html, and
-  `base: '/the-way-of-git/'` in vite.config.ts).
+- GitHub Pages is set up in code (2026-10-10): `.github/workflows/deploy.yml` runs
+  `npm run check`, builds with `GITHUB_PAGES=true` (sets Vite `base: '/the-way-of-git/'`;
+  the router uses `import.meta.env.BASE_URL` as basename), copies `index.html` to
+  `404.html` for deep links, and deploys. The user turns on Settings -> Pages -> Source:
+  GitHub Actions. Live URL: https://yahyataqsi.github.io/the-way-of-git/
 - Test in Safari, Firefox and on a real phone (only Chrome has been checked).
 - Phone: lesson 3D stories with three side-by-side platforms (staging, gitignore) are
   small but readable. A vertical layout per story would fix it.

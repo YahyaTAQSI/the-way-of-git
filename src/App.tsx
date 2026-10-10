@@ -18,7 +18,7 @@ import { TagsPage } from '@/pages/tags'
 
 function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
       <Routes>
         <Route element={<AppShell />}>
           <Route path="/" element={<IntroPage />} />
