@@ -1,4 +1,4 @@
-import { Environment, Grid, Lightformer, MeshReflectorMaterial, OrbitControls } from '@react-three/drei'
+import { Environment, Grid, Lightformer, MeshReflectorMaterial, OrbitControls, PerformanceMonitor } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
 import type { ReactNode } from 'react'
@@ -8,6 +8,7 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { BadgeLayer } from './badge'
 import { BadgeContext, BadgeStore } from './badge-store'
 import { prefersReducedMotion, type ScenePalette, useScenePalette } from './palette'
+import { useQualityStore } from '@/store/quality-store'
 import { RegistryProvider, type Vec3 } from './registry'
 import { Twinkles } from './twinkles'
 
@@ -78,7 +79,7 @@ function useSkyTexture(palette: ScenePalette) {
   }, [palette])
 }
 
-function LightWorld({ cx, cz }: { cx: number, cz: number }) {
+function LightWorld({ cx, cz, level }: { cx: number, cz: number, level: number }) {
   return (
     <>
       <hemisphereLight args={['#ffffff', '#f2d9b8', 1.15]} />
@@ -86,8 +87,8 @@ function LightWorld({ cx, cz }: { cx: number, cz: number }) {
         position={[cx + 7, 13, cz + 9]}
         intensity={2.1}
         color="#fff4e3"
-        castShadow
-        shadow-mapSize={[2048, 2048]}
+        castShadow={level < 3}
+        shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-18}
         shadow-camera-right={18}
         shadow-camera-top={18}
@@ -104,12 +105,12 @@ function LightWorld({ cx, cz }: { cx: number, cz: number }) {
         <planeGeometry args={[90, 90]} />
         <shadowMaterial opacity={0.13} />
       </mesh>
-      <Twinkles center={[cx, 0, cz]} count={45} size={0.14} color="#ffffff" spread={DUST} />
+      <Twinkles center={[cx, 0, cz]} count={level >= 2 ? 20 : 45} size={0.14} color="#ffffff" spread={DUST} />
     </>
   )
 }
 
-function NightWorld({ cx, cz, reflective }: { cx: number, cz: number, reflective: boolean }) {
+function NightWorld({ cx, cz, reflective, level }: { cx: number, cz: number, reflective: boolean, level: number }) {
   return (
     <>
       <ambientLight intensity={0.25} />
@@ -159,8 +160,8 @@ function NightWorld({ cx, cz, reflective }: { cx: number, cz: number, reflective
         fadeStrength={1.6}
         infiniteGrid
       />
-      <Twinkles center={[cx, -2, cz]} count={900} size={0.45} color="#cfe6ff" shell={STAR_SHELL} glow />
-      <Twinkles center={[cx, 0, cz]} count={60} size={0.12} color="#5ef2ff" spread={DUST} glow />
+      <Twinkles center={[cx, -2, cz]} count={level >= 2 ? 300 : 900} size={0.45} color="#cfe6ff" shell={STAR_SHELL} glow />
+      <Twinkles center={[cx, 0, cz]} count={level >= 2 ? 25 : 60} size={0.12} color="#5ef2ff" spread={DUST} glow />
     </>
   )
 }
@@ -173,38 +174,60 @@ interface StageProps {
   children: ReactNode
 }
 
+function QualityWatcher() {
+  const decline = useQualityStore(state => state.decline)
+  const [watching, setWatching] = useState(false)
+  useEffect(() => {
+    const timer = window.setTimeout(() => setWatching(true), 4000)
+    return () => window.clearTimeout(timer)
+  }, [])
+  return watching ? <PerformanceMonitor onDecline={decline} /> : null
+}
+
 export function StageScene({ bounds, tilt = 0.85, padding = 3.4, headroom = 0, children }: StageProps) {
+  const level = useQualityStore(state => state.level)
   const palette = useScenePalette()
   const dark = palette.theme === 'dark'
   const sky = useSkyTexture(palette)
   const width = useThree(state => state.size.width)
-  const rich = width >= 600 && !prefersReducedMotion()
+  const wide = width >= 600 && !prefersReducedMotion()
   const cx = (bounds.minX + bounds.maxX) / 2
   const cz = (bounds.minZ + bounds.maxZ) / 2
   return (
     <>
       <primitive attach="background" object={sky} />
       <fog attach="fog" args={[palette.fog, 26, 70]} />
-      {dark ? <NightWorld cx={cx} cz={cz} reflective={rich} /> : <LightWorld cx={cx} cz={cz} />}
+      {dark ? <NightWorld cx={cx} cz={cz} reflective={wide && level <= 1} level={level} /> : <LightWorld cx={cx} cz={cz} level={level} />}
       <RegistryProvider>{children}</RegistryProvider>
       <OrbitControls makeDefault enableDamping maxPolarAngle={Math.PI / 2.15} minDistance={3} maxDistance={40} />
       <CameraFit bounds={bounds} tilt={tilt} padding={padding} headroom={headroom} />
-      <EffectComposer multisampling={rich ? 4 : 0}>
-        <Bloom mipmapBlur intensity={dark ? 1.25 : 0.28} luminanceThreshold={dark ? 0.32 : 0.92} luminanceSmoothing={0.2} />
-        <Vignette offset={0.32} darkness={dark ? 0.62 : 0.28} />
-      </EffectComposer>
+      <QualityWatcher />
+      {level < 3 && (
+        <EffectComposer multisampling={wide && level === 0 ? 4 : 0}>
+          <Bloom mipmapBlur levels={level >= 2 ? 4 : 7} intensity={dark ? 1.25 : 0.28} luminanceThreshold={dark ? 0.32 : 0.92} luminanceSmoothing={0.2} />
+          <Vignette offset={0.32} darkness={dark ? 0.62 : 0.28} />
+        </EffectComposer>
+      )}
     </>
   )
 }
 
 export function Stage(props: StageProps) {
   const [badges] = useState(() => new BadgeStore())
+  const level = useQualityStore(state => state.level)
+  const box = useRef<HTMLDivElement>(null)
+  const [onScreen, setOnScreen] = useState(true)
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting))
+    observer.observe(box.current as HTMLDivElement)
+    return () => observer.disconnect()
+  }, [])
   const cx = (props.bounds.minX + props.bounds.maxX) / 2
   const cz = (props.bounds.minZ + props.bounds.maxZ) / 2
   return (
     <BadgeContext.Provider value={badges}>
-      <div className="relative h-full w-full">
-        <Canvas shadows dpr={[1, 2]} camera={{ position: [cx + 4, 16, cz + 22], fov: FOV }}>
+      <div ref={box} className="relative h-full w-full">
+        <Canvas shadows={level < 3} dpr={level >= 1 ? 1 : [1, 1.5]} frameloop={onScreen ? 'always' : 'never'} camera={{ position: [cx + 4, 16, cz + 22], fov: FOV }}>
           <StageScene {...props} />
         </Canvas>
         <BadgeLayer store={badges} />

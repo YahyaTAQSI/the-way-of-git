@@ -11,6 +11,7 @@ import { colorForLane, PALETTES, prefersReducedMotion } from './palette'
 import { Cloud, CommitBlock, Edge, FileCard, Flag, HeadPin, Platform } from './primitives'
 import { Animated, RegistryProvider } from './registry'
 import { StageScene } from './stage'
+import { useQualityStore } from '@/store/quality-store'
 import { useThemeStore } from '@/store/theme-store'
 import { StateProbe } from '@/test/state-probe'
 import { frames, ReactThreeTestRenderer, renderScene } from '@/test/three'
@@ -32,6 +33,8 @@ vi.mock('@react-three/drei', async (importOriginal) => {
 
 afterEach(() => {
   act(() => useThemeStore.getState().setTheme('light'))
+  useQualityStore.setState({ level: 0, struggling: false })
+  vi.useRealTimers()
   vi.unstubAllGlobals()
 })
 
@@ -296,6 +299,29 @@ describe('StageScene', () => {
     const target = (s: RootState) => (s.controls as unknown as { target: { x: number, y: number } }).target
     expect(target(tight.state()).x).toBeLessThan(target(wide.state()).x)
     expect(target(tall.state()).y).toBeGreaterThan(target(wide.state()).y)
+  })
+
+  it('drops effects level by level in both themes', async () => {
+    for (const theme of themes) {
+      act(() => useThemeStore.getState().setTheme(theme))
+      for (const level of [0, 2, 3]) {
+        useQualityStore.setState({ level })
+        const { renderer } = await stage()
+        await frames(renderer, 2)
+        expect(meshes(renderer).length).toBeGreaterThan(2)
+        await renderer.unmount()
+      }
+    }
+  })
+
+  it('starts watching the frame rate a few seconds after a scene opens', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const { renderer } = await stage()
+    await ReactThreeTestRenderer.act(async () => {
+      vi.advanceTimersByTime(4100)
+    })
+    await frames(renderer, 5)
+    await renderer.unmount()
   })
 
   it('builds the night world, with a plain floor on small screens', async () => {
