@@ -14,7 +14,7 @@ afterEach(() => {
 
 function scene(onSelect: () => void) {
   return (
-    <Stage bounds={bounds} headroom={2}>
+    <Stage label="Test scene" bounds={bounds} headroom={2}>
       {'loose text'}
       {null}
       <Fragment key="group">
@@ -50,16 +50,16 @@ describe('2D kit', () => {
       const onSelect = vi.fn()
       const { container, getByText } = render(scene(onSelect))
       const svg = container.querySelector('svg')!
-      expect(svg.getAttribute('aria-label')).toBe('Diagram')
+      expect(svg.getAttribute('aria-label')).toBe('Test scene')
       expect(svg.getAttribute('viewBox')).toBe(`-1.1 ${-(2.4 + 2 * 0.66)} ${6 + 2.2 + 3} 9.12`)
       expect(container.querySelectorAll('path.flat-path')).toHaveLength(3)
       expect(container.querySelector('svg > g')?.querySelector('path')).toBeTruthy()
-      expect(getByText('first s...')).toBeTruthy()
+      expect(getByText('snapshot...')).toBeTruthy()
       expect(getByText('You are here')).toBeTruthy()
       expect(getByText('a-very-lon...')).toBeTruthy()
       expect(container.querySelector('.flat-pulse')).toBeTruthy()
       expect(container.textContent).not.toContain('lost')
-      fireEvent.click(getByText('first s...'))
+      fireEvent.click(getByText('first'))
       expect(onSelect).toHaveBeenCalled()
     })
   }
@@ -67,7 +67,7 @@ describe('2D kit', () => {
   it('frames zone-only scenes tightly and ignores pieces outside a stage', () => {
     const { container } = render(
       <>
-        <Stage bounds={bounds} padding={1}>
+        <Stage label="Zones" bounds={bounds} padding={1}>
           <Platform id="zone" position={[0, 0, 0]} size={[2, 2]} label="Box" tint="tray" />
         </Stage>
         <svg>

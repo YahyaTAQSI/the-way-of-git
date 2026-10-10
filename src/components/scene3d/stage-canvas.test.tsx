@@ -17,7 +17,7 @@ vi.mock('@react-three/fiber', async (importOriginal) => {
 
 describe('Stage', () => {
   it('opens a canvas with the camera above the middle of the scene', () => {
-    render(<Stage bounds={{ minX: 0, maxX: 4, minZ: 0, maxZ: 2 }}><mesh /></Stage>)
+    render(<Stage label="Scene" bounds={{ minX: 0, maxX: 4, minZ: 0, maxZ: 2 }}><mesh /></Stage>)
     const canvas = screen.getByTestId('canvas')
     expect(JSON.parse(canvas.dataset.camera as string)).toEqual({ position: [6, 16, 23], fov: 38 })
     expect(canvas.dataset.frameloop).toBe('always')
@@ -27,7 +27,7 @@ describe('Stage', () => {
 
   it('uses fewer pixels and no shadows at low quality', () => {
     act(() => useQualityStore.setState({ level: 3 }))
-    render(<Stage bounds={{ minX: 0, maxX: 4, minZ: 0, maxZ: 2 }}><mesh /></Stage>)
+    render(<Stage label="Scene" bounds={{ minX: 0, maxX: 4, minZ: 0, maxZ: 2 }}><mesh /></Stage>)
     const canvas = screen.getByTestId('canvas')
     expect(canvas.dataset.dpr).toBe('1')
     expect(canvas.dataset.shadows).toBe('false')
@@ -49,7 +49,7 @@ describe('Stage', () => {
       disconnect() {}
     }
     Object.defineProperty(globalThis, 'IntersectionObserver', { value: OffScreen, configurable: true })
-    const { unmount } = render(<Stage bounds={{ minX: 0, maxX: 4, minZ: 0, maxZ: 2 }}><mesh /></Stage>)
+    const { unmount } = render(<Stage label="Scene" bounds={{ minX: 0, maxX: 4, minZ: 0, maxZ: 2 }}><mesh /></Stage>)
     expect(screen.getByTestId('canvas').dataset.frameloop).toBe('never')
     unmount()
     Object.defineProperty(globalThis, 'IntersectionObserver', { value: original, configurable: true })

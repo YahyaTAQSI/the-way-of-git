@@ -257,6 +257,12 @@ describe('ConceptScene', () => {
     vi.unstubAllGlobals()
   })
 
+  it('as a flat card, fits the box to the diagram and drops the rotate hint', () => {
+    baseRender(<SceneKitContext.Provider value={{ ...kit3d, flat: true }}><ConceptScene concept={concept} /></SceneKitContext.Provider>)
+    expect(screen.getByTestId('stage').parentElement?.className).toContain('max-h-[26rem]')
+    expect(screen.queryByText(/drag to rotate/)).toBeNull()
+  })
+
   it('as a hero on a phone, keeps the scene centered', () => {
     render(<ConceptScene concept={concept} variant="hero" />)
     expect(JSON.parse(screen.getByTestId('stage').dataset.bounds as string).minX).toBe(-3)

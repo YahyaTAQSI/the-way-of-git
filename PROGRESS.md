@@ -16,7 +16,7 @@ between two in-browser repos, since browsers can't open raw sockets.
   `.github/workflows/deploy.yml` on every push to main).
 - 3D quality adjusts itself and a 2D view exists for devices without a GPU. See
   "Speed and the 2D view" below.
-- `npm run check` passes: 232 tests, 100% statements/branches/functions/lines.
+- `npm run check` passes: 239 tests, 100% statements/branches/functions/lines.
 - Run it: `npm install`, then `npm run dev`, then open http://localhost:5173.
 - Workflow for any change: edit, `npm run check`, look in the browser for visual changes,
   then commit and push. Never add Co-Authored-By or Claude-Session lines to commits
@@ -39,6 +39,11 @@ between two in-browser repos, since browsers can't open raw sockets.
   the bottom.
 - In 2D, lines are drawn first so they sit under boxes, flag stems only go to the
   lowest flag, and the home diagram sits on the right 38% so it never covers the text.
+- Story cards in 2D size themselves to the diagram, and commit names wrap onto two lines
+  (`flat2d/label-text.ts`) instead of being cut.
+- Screen readers: every scene (`Stage`, both kits) is `role="img"` with a written
+  description from `components/describe.ts` (story step, live history, the three file
+  places).
 - Fixed with it: commits reachable only as a merge's second parent got no lane (NaN
   position). `lib/git/graph.ts` now gives them their own lane.
 

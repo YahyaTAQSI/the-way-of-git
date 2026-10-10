@@ -13,6 +13,7 @@ export interface Bounds {
 }
 
 export interface StageProps {
+  label: string
   bounds: Bounds
   tilt?: number
   padding?: number

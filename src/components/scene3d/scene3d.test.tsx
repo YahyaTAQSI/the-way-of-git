@@ -264,7 +264,7 @@ describe('StageScene', () => {
   async function stage(options: { padding?: number, headroom?: number, width?: number } = {}) {
     let state: RootState | undefined
     const renderer = await ReactThreeTestRenderer.create(
-      <StageScene bounds={{ minX: 0, maxX: 8, minZ: 0, maxZ: 4 }} padding={options.padding} headroom={options.headroom}>
+      <StageScene label="Scene" bounds={{ minX: 0, maxX: 8, minZ: 0, maxZ: 4 }} padding={options.padding} headroom={options.headroom}>
         <CommitBlock id="c" position={[0, 0, 0]} color="#fff" label="c" />
         <StateProbe onState={(s) => {
           state = s

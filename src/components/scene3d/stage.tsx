@@ -167,6 +167,7 @@ function NightWorld({ cx, cz, reflective, level }: { cx: number, cz: number, ref
 }
 
 interface StageProps {
+  label: string
   bounds: Bounds
   tilt?: number
   padding?: number
@@ -226,7 +227,7 @@ export function Stage(props: StageProps) {
   const cz = (props.bounds.minZ + props.bounds.maxZ) / 2
   return (
     <BadgeContext.Provider value={badges}>
-      <div ref={box} className="relative h-full w-full">
+      <div ref={box} role="img" aria-label={props.label} className="relative h-full w-full">
         <Canvas shadows={level < 3} dpr={level >= 1 ? 1 : [1, 1.5]} frameloop={onScreen ? 'always' : 'never'} camera={{ position: [cx + 4, 16, cz + 22], fov: FOV }}>
           <StageScene {...props} />
         </Canvas>

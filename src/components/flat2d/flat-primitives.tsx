@@ -2,10 +2,7 @@ import type { CSSProperties } from 'react'
 import { useScenePalette } from '@/components/scene3d/palette'
 import type { BadgeKind, CloudProps, CommitBlockProps, EdgeProps, FileCardProps, FlagProps, HeadPinProps, PlatformProps } from '@/components/scene-kit'
 import { useFlatPositions } from './flat-context'
-
-function truncate(text: string, max: number) {
-  return text.length > max ? `${text.slice(0, max - 2)}...` : text
-}
+import { truncate, wrapLabel } from './label-text'
 
 function moveTo(x: number, z: number): CSSProperties {
   return { transform: `translate(${x}px, ${z}px)` }
@@ -54,16 +51,20 @@ function FlatBadge({ x, y, text, color, kind, align = 'center' }: FlatBadgeProps
 export function FlatCommitBlock({ position, color, label, sublabel, faded, highlight, onSelect }: CommitBlockProps) {
   const palette = useScenePalette()
   const dark = palette.theme === 'dark'
+  const lines = wrapLabel(label, 10)
+  const top = (sublabel ? -0.08 : 0.02) - (lines.length - 1) * 0.12 - (sublabel ? 0.1 : 0.05)
   return (
     <g className={`flat-node ${onSelect ? 'cursor-pointer' : ''}`} style={moveTo(position[0], position[2])} opacity={faded ? 0.35 : 1} onClick={onSelect}>
       {highlight && <circle r={1} fill="none" stroke={color} strokeWidth={0.07} opacity={0.75} className="flat-pulse" />}
       <rect x={-0.66} y={-0.66} width={1.32} height={1.32} rx={0.3} fill={dark ? '#0b1424' : color} stroke={color} strokeWidth={dark ? 0.06 : 0} className={dark ? 'flat-glow' : 'flat-shadow'} />
       <rect x={-0.52} y={-0.5} width={1.04} height={0.86} rx={0.12} fill={palette.plate} opacity={dark ? 0.9 : 0.96} />
-      <text y={sublabel ? -0.13 : -0.05} className="flat-text" fontSize={0.22} fontWeight={700} fill={palette.plateText} textAnchor="middle" dominantBaseline="middle">
-        {truncate(label, 9)}
-      </text>
+      {lines.map((line, i) => (
+        <text key={line} y={top + i * 0.24} className="flat-text" fontSize={0.2} fontWeight={700} fill={palette.plateText} textAnchor="middle" dominantBaseline="middle">
+          {line}
+        </text>
+      ))}
       {sublabel && (
-        <text y={0.19} className="flat-mono" fontSize={0.19} fill={palette.muted} textAnchor="middle" dominantBaseline="middle">
+        <text y={0.22} className="flat-mono" fontSize={0.17} fill={palette.muted} textAnchor="middle" dominantBaseline="middle">
           {sublabel}
         </text>
       )}

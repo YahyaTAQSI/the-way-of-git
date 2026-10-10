@@ -15,7 +15,7 @@ function collect(node: ReactNode, positions: FlatPositions) {
   })
 }
 
-export function FlatStage({ bounds, padding = 3.4, headroom = 0, children }: StageProps) {
+export function FlatStage({ label, bounds, padding = 3.4, headroom = 0, children }: StageProps) {
   const pattern = useId()
   const positions = useMemo(() => {
     const map: FlatPositions = new Map()
@@ -34,7 +34,7 @@ export function FlatStage({ bounds, padding = 3.4, headroom = 0, children }: Sta
   const height = bounds.maxZ - bounds.minZ + top + 1.4
   return (
     <div className="flat-stage relative h-full w-full overflow-hidden">
-      <svg viewBox={`${x} ${y} ${width} ${height}`} preserveAspectRatio="xMidYMid meet" className="h-full w-full" role="img" aria-label="Diagram">
+      <svg viewBox={`${x} ${y} ${width} ${height}`} preserveAspectRatio="xMidYMid meet" className="block h-full max-h-full w-full" role="img" aria-label={label}>
         <defs>
           <pattern id={pattern} width="0.6" height="0.6" patternUnits="userSpaceOnUse">
             <circle cx="0.3" cy="0.3" r="0.025" className="flat-grid-dot" />

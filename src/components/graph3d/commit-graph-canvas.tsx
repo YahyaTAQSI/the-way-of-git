@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { colorForLane, useScenePalette } from '@/components/scene3d/palette'
 import { FolderIcon, SnapshotIcon } from '@/components/icons/place-icons'
+import { describeGraph } from '@/components/describe'
 import { type Bounds, useSceneKit } from '@/components/scene-kit'
 import type { GraphCommit, GraphModel } from '@/lib/git/types'
 
@@ -43,7 +44,7 @@ export function CommitGraphCanvas({ graph, initialized }: CommitGraphCanvasProps
 
   return (
     <div className="relative h-full w-full">
-      <Stage bounds={bounds} headroom={Math.max(0, ...levels.values(), 1) - 1}>
+      <Stage label={describeGraph(graph, initialized)} bounds={bounds} headroom={Math.max(0, ...levels.values(), 1) - 1}>
         {graph.commits.flatMap(commit =>
           commit.parents.map(parent => <Edge key={`${parent}->${commit.oid}`} from={parent} to={commit.oid} color={colorForLane(palette, commit.lane)} />),
         )}

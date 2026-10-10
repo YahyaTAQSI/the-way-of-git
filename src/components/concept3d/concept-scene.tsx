@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import { colorForLane, type ScenePalette, useScenePalette } from '@/components/scene3d/palette'
+import { describeStep } from '@/components/describe'
 import { type Bounds, type SceneKit, useSceneKit } from '@/components/scene-kit'
 import type { Concept, ConceptObject } from './types'
 
@@ -123,7 +124,7 @@ export function ConceptScene({ concept, variant = 'card' }: ConceptSceneProps) {
   }
 
   const scene = (
-    <Stage bounds={bounds} padding={padding} headroom={headroom}>
+    <Stage label={`Step ${index + 1} of ${total}: ${step.title}. ${describeStep(step.objects)}`} bounds={bounds} padding={padding} headroom={headroom}>
       {step.objects.map(o => renderObject(o, palette, kit))}
     </Stage>
   )
@@ -153,7 +154,7 @@ export function ConceptScene({ concept, variant = 'card' }: ConceptSceneProps) {
 
   return (
     <div className="glass overflow-hidden rounded-3xl shadow-[0_24px_60px_-28px_var(--color-glow)]">
-      <div className="relative h-[22rem] sm:h-[26rem]">
+      <div className={`relative ${kit.flat ? 'flex max-h-[26rem] min-h-56 flex-col px-2 pt-12 pb-2' : 'h-[22rem] sm:h-[26rem]'}`}>
         {scene}
         <div className="absolute inset-x-4 top-4 flex gap-1.5">
           {concept.steps.map((s, i) => (

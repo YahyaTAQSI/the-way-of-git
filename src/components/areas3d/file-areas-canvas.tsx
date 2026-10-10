@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { type Tone, useScenePalette } from '@/components/scene3d/palette'
+import { describeFiles } from '@/components/describe'
 import { type Bounds, useSceneKit } from '@/components/scene-kit'
 import type { FileState } from '@/lib/git/types'
 
@@ -65,7 +66,7 @@ export function FileAreasCanvas({ files, initialized }: FileAreasCanvasProps) {
 
   return (
     <div ref={container} className="relative h-full w-full">
-      <Stage bounds={bounds} tilt={0.95} padding={0.3}>
+      <Stage label={describeFiles(files, initialized)} bounds={bounds} tilt={0.95} padding={0.3}>
         <Platform id="area:working" position={areaAt(0)} size={[areaWidth, depth]} label="1. Your folder" sublabel="the files you edit" tint="folder" />
         <Platform id="area:staged" position={areaAt(1)} size={[areaWidth, depth]} label="2. Staging area" sublabel={initialized ? 'draft of the next snapshot' : 'needs git init'} tint="tray" />
         <Platform id="area:saved" position={areaAt(2)} size={[areaWidth, depth]} label="3. Saved history" sublabel={initialized ? 'the latest snapshot' : 'needs git init'} tint="vault" />
