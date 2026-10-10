@@ -174,10 +174,9 @@ export function ConceptScene({ concept: source, variant = 'card', onFinish }: Co
               onClick={() => go(i)}
               className="group h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2 backdrop-blur"
             >
-              <span
-                className={`block h-full rounded-full bg-accent transition-[width] ease-linear ${i < index ? 'w-full duration-300' : i === index ? (playing ? 'w-full' : 'w-1/3 duration-300') : 'w-0 duration-300'}`}
-                style={i === index && playing ? { transitionDuration: `${STEP_MS}ms` } : undefined}
-              />
+              {i === index && playing
+                ? <span key={`fill-${index}`} data-state="filling" className="story-fill block h-full rounded-full bg-accent" style={{ animationDuration: `${STEP_MS}ms` }} />
+                : <span data-state={i <= index ? 'full' : 'empty'} className={`block h-full rounded-full bg-accent transition-[width] duration-300 ${i <= index ? 'w-full' : 'w-0'}`} />}
             </button>
           ))}
         </div>
