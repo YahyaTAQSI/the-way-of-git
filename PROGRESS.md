@@ -223,18 +223,24 @@ Bugs the coverage push found and fixed:
 - The sidebar logo was a NavLink, so on the home page it was announced as the current page.
 
 ## Next steps (pick up here)
-Ideas the user has not decided on yet. Ask before starting any of them.
-- GitHub Pages is set up in code (2026-10-10): `.github/workflows/deploy.yml` runs
-  `npm run check`, builds with `GITHUB_PAGES=true` (sets Vite `base: '/the-way-of-git/'`;
-  the router uses `import.meta.env.BASE_URL` as basename), copies `index.html` to
-  `404.html` for deep links, and deploys. The user turns on Settings -> Pages -> Source:
-  GitHub Actions. Live URL: https://yahyataqsi.github.io/the-way-of-git/
-- Test in Safari, Firefox and on a real phone (only Chrome has been checked).
-- Phone: lesson 3D stories with three side-by-side platforms (staging, gitignore) are
-  small but readable. A vertical layout per story would fix it.
-- Main bundle is still ~740 KB, mostly isomorphic-git. It could be lazy-loaded too.
-- Known simplifications: cherry-pick and rebase cancel on conflict instead of stopping
-  mid-way; reverting a merge commit is not supported.
+Last honest rating (2026-10-10): 8/10, up from 7. The user asked to remember these
+points and continue later. Items 1, 3 and 4 would take it to about 9; item 2 is the
+step to 10. Ask the user which to start with.
+1. Load speed: main bundle ~740 KB (mostly isomorphic-git) plus ~1.2 MB 3D chunk. Slow
+   first visit on phones. Ideas: lazy-load isomorphic-git and the sandbox until a lesson
+   needs it, split three/drei further, check what else is in the main chunk.
+2. Real beginners: nobody who does not know git has tried it. The user should watch two
+   or three people use it without helping and note where they get stuck.
+3. Phone layout not re-checked since the 2D view, story card sizing, stacked file areas,
+   progress tracking (sidebar ticks, reset, done box) and the home Continue button. Check
+   at phone width in both themes and both 3D and 2D.
+4. Accessibility, partly done: scenes have screen reader descriptions. Missing: selecting
+   a commit in the History view by keyboard, and announcing changes from commands (a
+   polite live region, kept short).
+5. Sandbox supports only part of git; other commands say "not supported". Known
+   simplifications: cherry-pick and rebase cancel on conflict instead of stopping
+   mid-way; reverting a merge commit is not supported.
+6. Only Chrome has been checked. Test Safari, Firefox and a real phone.
 
 ## Tips for the next session
 - Chrome renders 0 fps when its window is hidden. Ask the user to bring the window to the
