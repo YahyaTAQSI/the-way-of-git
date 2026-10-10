@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { type Tone, useScenePalette } from '@/components/scene3d/palette'
-import { FileCard, Platform } from '@/components/scene3d/primitives'
-import { Stage, type Bounds } from '@/components/scene3d/stage'
+import { type Bounds, useSceneKit } from '@/components/scene-kit'
 import type { FileState } from '@/lib/git/types'
 
 interface FileAreasCanvasProps {
@@ -34,6 +33,7 @@ const LEGEND: Array<{ tone: Tone, label: string }> = [
 
 export function FileAreasCanvas({ files, initialized }: FileAreasCanvasProps) {
   const palette = useScenePalette()
+  const { Stage, Platform, FileCard } = useSceneKit()
   const container = useRef<HTMLDivElement>(null)
   const [narrow, setNarrow] = useState(false)
 
@@ -71,7 +71,7 @@ export function FileAreasCanvas({ files, initialized }: FileAreasCanvasProps) {
         <Platform id="area:saved" position={areaAt(2)} size={[areaWidth, depth]} label="3. Saved history" sublabel={initialized ? 'the latest snapshot' : 'needs git init'} tint="vault" />
 
         {files.map((file, index) => (
-          <group key={file.path}>
+          <Fragment key={file.path}>
             {file.working !== 'none' && (
               <FileCard
                 id={`w:${file.path}`}
@@ -104,7 +104,7 @@ export function FileAreasCanvas({ files, initialized }: FileAreasCanvasProps) {
                 note="saved"
               />
             )}
-          </group>
+          </Fragment>
         ))}
       </Stage>
 

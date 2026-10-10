@@ -6,18 +6,41 @@ operation except network transport is real git (real SHA-1 objects, real merge/r
 cherry-pick). push/pull/fetch simulate the network by copying git objects directly
 between two in-browser repos, since browsers can't open raw sockets.
 
-## Current state (start here) - last updated 2026-10-05
+## Current state (start here) - last updated 2026-10-10
 - On GitHub: https://github.com/YahyaTAQSI/the-way-of-git (branch `main`, tracks
   `origin/main`). First commit `8d0ed24` contains the whole project.
 - Everything works: all 15 lessons, 3D stories, live History/Files views, phone layout.
 - Two themes with a switch at the bottom of the sidebar: "Toy world" (light, clay 3D) and
   "Night glass" (dark, neon glass 3D). See "Modern redesign" below.
-- `npm run check` passes: 205 tests, 100% statements/branches/functions/lines.
+- Live site: https://yahyataqsi.github.io/the-way-of-git (GitHub Pages, deployed by
+  `.github/workflows/deploy.yml` on every push to main).
+- 3D quality adjusts itself and a 2D view exists for devices without a GPU. See
+  "Speed and the 2D view" below.
+- `npm run check` passes: 232 tests, 100% statements/branches/functions/lines.
 - Run it: `npm install`, then `npm run dev`, then open http://localhost:5173.
 - Workflow for any change: edit, `npm run check`, look in the browser for visual changes,
   then commit and push. Never add Co-Authored-By or Claude-Session lines to commits
   (user rule). No em dashes and no code comments (user rules).
 - The user prefers being asked a quick question when a real choice comes up.
+
+## Speed and the 2D view (2026-10-10)
+- Automatic quality: `store/quality-store.ts` keeps a level 0 to 3 (saved as
+  `quality-level`). drei PerformanceMonitor (`QualityWatcher` in `scene3d/stage.tsx`)
+  steps it down: 1 = dpr 1, 2 = no reflective floor and fewer particles, 3 = no shadows
+  and no effects. Offscreen scenes stop drawing (IntersectionObserver sets frameloop).
+- 2D view: the three views draw through a `SceneKit` (`components/scene-kit.ts`).
+  `scene3d/kit.ts` is the 3D kit, `flat2d/` is the SVG kit. `components/lazy-3d.tsx`
+  picks the kit from `store/view-mode-store.ts` and wraps it in `SceneBoundary`, which
+  switches to 2D if the 3D view crashes.
+- The view mode starts in 2D when WebGL is missing (`no-gpu`) or only software
+  rendering exists (`slow-gpu`), otherwise 3D. A saved choice (`view-mode`) wins when
+  WebGL exists. Sidebar has a 3D/2D switch (`layout/view-toggle.tsx`), and
+  `layout/view-notice.tsx` explains automatic switches or suggests 2D when quality hits
+  the bottom.
+- In 2D, lines are drawn first so they sit under boxes, flag stems only go to the
+  lowest flag, and the home diagram sits on the right 38% so it never covers the text.
+- Fixed with it: commits reachable only as a merge's second parent got no lane (NaN
+  position). `lib/git/graph.ts` now gives them their own lane.
 
 ## Stack
 Vite + React 19 + TypeScript, react-router 8 (not react-router-dom), Tailwind v4 via

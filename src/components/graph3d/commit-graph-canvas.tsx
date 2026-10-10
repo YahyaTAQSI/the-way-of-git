@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react'
 import { colorForLane, useScenePalette } from '@/components/scene3d/palette'
 import { FolderIcon, SnapshotIcon } from '@/components/icons/place-icons'
-import { CommitBlock, Edge, Flag, HeadPin } from '@/components/scene3d/primitives'
-import { Stage, type Bounds } from '@/components/scene3d/stage'
+import { type Bounds, useSceneKit } from '@/components/scene-kit'
 import type { GraphCommit, GraphModel } from '@/lib/git/types'
 
 interface CommitGraphCanvasProps {
@@ -40,6 +39,7 @@ export function CommitGraphCanvas({ graph, initialized }: CommitGraphCanvasProps
   const { positions, flags, levels, bounds } = useMemo(() => layout(graph), [graph])
   const [selected, setSelected] = useState<GraphCommit | null>(null)
   const palette = useScenePalette()
+  const { Stage, CommitBlock, Edge, Flag, HeadPin } = useSceneKit()
 
   return (
     <div className="relative h-full w-full">

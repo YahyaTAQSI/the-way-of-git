@@ -1,5 +1,5 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
-import type { ReactNode } from 'react'
+import { act, fireEvent, render as baseRender, screen } from '@testing-library/react'
+import type { ReactElement, ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { FileAreasCanvas } from './areas3d/file-areas-canvas'
 import { ConceptScene } from './concept3d/concept-scene'
@@ -7,6 +7,8 @@ import type { Concept } from './concept3d/types'
 import { CommitGraphCanvas } from './graph3d/commit-graph-canvas'
 import type { FileState, GraphCommit, GraphModel } from '@/lib/git/types'
 import { CONCEPTS } from '@/lib/concepts'
+import { kit3d } from './scene3d/kit'
+import { SceneKitContext } from './scene-kit'
 
 interface StubProps {
   id?: string
@@ -42,6 +44,10 @@ vi.mock('@/components/scene3d/primitives', () => ({
   Platform: (p: StubProps) => <section data-testid={`zone-${p.id}`}>{`${p.label}|${p.sublabel ?? ''}`}</section>,
   Cloud: (p: StubProps) => <div data-testid={`cloud-${p.id}`}>{p.label}</div>,
 }))
+
+function render(ui: ReactElement) {
+  return baseRender(ui, { wrapper: ({ children }) => <SceneKitContext.Provider value={kit3d}>{children}</SceneKitContext.Provider> })
+}
 
 afterEach(() => {
   vi.useRealTimers()
@@ -240,6 +246,14 @@ describe('ConceptScene', () => {
     expect(await screen.findByText('Three')).toBeTruthy()
     act(() => vi.advanceTimersByTime(3800))
     expect(await screen.findByText('One')).toBeTruthy()
+    vi.unstubAllGlobals()
+  })
+
+  it('as a flat hero, uses its own half of the page without extra room', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    baseRender(<SceneKitContext.Provider value={{ ...kit3d, flat: true }}><ConceptScene concept={concept} variant="hero" /></SceneKitContext.Provider>)
+    const bounds = JSON.parse(screen.getByTestId('stage').dataset.bounds as string)
+    expect(bounds.minX).toBe(-3)
     vi.unstubAllGlobals()
   })
 

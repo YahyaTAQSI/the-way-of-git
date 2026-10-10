@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useState } from 'react'
 import { useLocation, useOutlet } from 'react-router'
 import { Sidebar } from './sidebar'
+import { ViewNotice } from './view-notice'
 
 function AmbientBackground() {
   return (
@@ -42,6 +43,7 @@ export function AppShell() {
         </div>
       )}
       <main className="relative min-h-0 min-w-0 flex-1 overflow-hidden">
+        <ViewNotice />
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={location.pathname}

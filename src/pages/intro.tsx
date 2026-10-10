@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { ConceptScene } from '@/components/lazy-3d'
 import { BoxIcon, FolderIcon, HistoryIcon } from '@/components/icons/place-icons'
 import { Reveal } from '@/components/layout/reveal'
+import { useViewModeStore } from '@/store/view-mode-store'
 import { CONCEPTS } from '@/lib/concepts'
 import { ALL_TOPICS, TOPIC_GROUPS } from '@/lib/topics'
 
@@ -24,10 +25,11 @@ const GLOSSARY = [
 ]
 
 export function IntroPage() {
+  const flat = useViewModeStore(state => state.mode) === '2d'
   return (
     <div className="h-full overflow-y-auto p-2 lg:p-0">
       <section className="glass relative flex flex-col overflow-hidden rounded-3xl lg:block lg:h-[calc(100vh-1.5rem)] lg:min-h-[560px]">
-        <div className="relative order-last h-80 sm:h-96 lg:absolute lg:inset-0 lg:h-auto">
+        <div className={`relative order-last h-80 sm:h-96 lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto ${flat ? 'lg:left-[62%]' : 'lg:left-0'}`}>
           <ConceptScene concept={CONCEPTS.merging} variant="hero" />
         </div>
         <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-bg via-bg/30 to-transparent lg:block" />
@@ -59,7 +61,7 @@ export function IntroPage() {
               See all lessons
             </a>
           </div>
-          <p className="mt-10 text-xs text-text-muted">The 3D scene here is a real merge playing on a loop. Drag it to look around.</p>
+          <p className="mt-10 text-xs text-text-muted">{flat ? 'The diagram here is a real merge playing on a loop.' : 'The 3D scene here is a real merge playing on a loop. Drag it to look around.'}</p>
         </motion.div>
       </section>
       <div className="mx-auto max-w-5xl px-5 py-12 sm:px-8 lg:py-16">

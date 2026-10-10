@@ -114,6 +114,19 @@ export async function buildGraph(sandbox: Sandbox): Promise<GraphModel> {
       oid = (commitMap.get(oid) as GraphCommit).parents[0]
     }
   }
+  const orphans = [...commitMap.values()].sort((a, b) => b.depth - a.depth)
+  for (const orphan of orphans) {
+    if (commitLane.has(orphan.oid))
+      continue
+    const key = `side:${orphan.oid}`
+    laneForName(key, laneAssignment)
+    const lane = laneAssignment.get(key) as number
+    let oid: string | undefined = orphan.oid
+    while (oid !== undefined && !commitLane.has(oid)) {
+      commitLane.set(oid, lane)
+      oid = (commitMap.get(oid) as GraphCommit).parents[0]
+    }
+  }
   for (const [oid, commit] of commitMap)
     commit.lane = commitLane.get(oid) as number
 

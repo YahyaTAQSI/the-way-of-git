@@ -6,6 +6,8 @@ import type { Sandbox } from '@/lib/git/sandbox'
 import { seedLinearHistory } from '@/lib/git/seed-helpers'
 import { useSandboxStore } from '@/store/sandbox-store'
 
+vi.mock('@/components/scene3d/kit', () => ({ kit3d: { flat: false } }))
+vi.mock('@/components/flat2d/kit', () => ({ kit2d: { flat: true } }))
 vi.mock('@/components/concept3d/concept-scene', () => ({
   ConceptScene: ({ concept }: { concept: { steps: unknown[] } }) => <div data-testid="concept">{`${concept.steps.length} steps`}</div>,
 }))

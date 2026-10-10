@@ -1,6 +1,7 @@
 import { Link, NavLink } from 'react-router'
 import { ALL_TOPICS, TOPIC_GROUPS } from '@/lib/topics'
 import { ThemeToggle } from './theme-toggle'
+import { ViewToggle } from './view-toggle'
 
 interface SidebarProps {
   onNavigate?: () => void
@@ -58,7 +59,8 @@ export function Sidebar({ onNavigate }: SidebarProps) {
           </div>
         </div>
       ))}
-      <div className="mt-auto pt-4">
+      <div className="mt-auto space-y-2 pt-4">
+        <ViewToggle />
         <ThemeToggle />
       </div>
     </nav>

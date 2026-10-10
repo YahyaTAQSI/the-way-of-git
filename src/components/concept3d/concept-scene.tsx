@@ -1,8 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import { colorForLane, type ScenePalette, useScenePalette } from '@/components/scene3d/palette'
-import { Cloud, CommitBlock, Edge, FileCard, Flag, HeadPin, Platform } from '@/components/scene3d/primitives'
-import { Stage, type Bounds } from '@/components/scene3d/stage'
+import { type Bounds, type SceneKit, useSceneKit } from '@/components/scene-kit'
 import type { Concept, ConceptObject } from './types'
 
 function boundsOf(objects: ConceptObject[]): Bounds {
@@ -29,7 +28,8 @@ function boundsOf(objects: ConceptObject[]): Bounds {
   return { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) }
 }
 
-function renderObject(o: ConceptObject, palette: ScenePalette) {
+function renderObject(o: ConceptObject, palette: ScenePalette, kit: SceneKit) {
+  const { CommitBlock, Edge, Flag, HeadPin, Platform, FileCard, Cloud } = kit
   switch (o.kind) {
     case 'commit':
       return (
@@ -86,6 +86,8 @@ function wideScreen() {
 
 export function ConceptScene({ concept, variant = 'card' }: ConceptSceneProps) {
   const palette = useScenePalette()
+  const kit = useSceneKit()
+  const { Stage } = kit
   const hero = variant === 'hero'
   const [index, setIndex] = useState(0)
   const [playing, setPlaying] = useState(hero)
@@ -96,11 +98,11 @@ export function ConceptScene({ concept, variant = 'card' }: ConceptSceneProps) {
     const all = concept.steps.flatMap(s => s.objects)
     const hasPointers = all.some(o => o.kind === 'flag' || o.kind === 'head')
     const box = boundsOf(all)
-    if (hero && wideScreen())
+    if (hero && !kit.flat && wideScreen())
       box.minX -= (box.maxX - box.minX + 6) * 0.6
     const levels = all.map(o => (o as { level?: number }).level ?? 0)
     return { bounds: box, padding: hasPointers ? 3.2 : 0.4, headroom: Math.max(...levels) }
-  }, [concept, hero])
+  }, [concept, hero, kit.flat])
 
   useEffect(() => {
     if (!playing)
@@ -122,7 +124,7 @@ export function ConceptScene({ concept, variant = 'card' }: ConceptSceneProps) {
 
   const scene = (
     <Stage bounds={bounds} padding={padding} headroom={headroom}>
-      {step.objects.map(o => renderObject(o, palette))}
+      {step.objects.map(o => renderObject(o, palette, kit))}
     </Stage>
   )
 
@@ -172,7 +174,7 @@ export function ConceptScene({ concept, variant = 'card' }: ConceptSceneProps) {
         <div className="pointer-events-none absolute top-8 left-4 mt-1 text-[11px] font-semibold tracking-widest text-text-muted uppercase">
           {`Step ${index + 1} of ${total}`}
         </div>
-        <div className="pointer-events-none absolute right-4 top-8 mt-1 text-[11px] text-text-muted">drag to rotate · scroll to zoom</div>
+        {!kit.flat && <div className="pointer-events-none absolute right-4 top-8 mt-1 text-[11px] text-text-muted">drag to rotate · scroll to zoom</div>}
       </div>
       <div className="relative border-t border-border px-5 py-4">
         <AnimatePresence mode="wait" initial={false}>

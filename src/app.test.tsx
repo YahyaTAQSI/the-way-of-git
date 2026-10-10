@@ -3,7 +3,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { ALL_TOPICS } from './lib/topics'
 import { useSandboxStore } from './store/sandbox-store'
+import { useViewModeStore } from './store/view-mode-store'
 
+vi.mock('@/components/scene3d/kit', () => ({ kit3d: { flat: false } }))
+vi.mock('@/components/flat2d/kit', () => ({ kit2d: { flat: true } }))
 vi.mock('@/components/concept3d/concept-scene', () => ({
   ConceptScene: () => <div data-testid="concept" />,
 }))
@@ -47,6 +50,14 @@ describe('home page', () => {
     expect(screen.getAllByText('git add').length).toBeGreaterThan(0)
     expect(screen.getByText('Conflict')).toBeTruthy()
     expect(screen.getByText('Is this real git?')).toBeTruthy()
+  })
+
+  it('describes the hero picture to match the chosen view', async () => {
+    act(() => useViewModeStore.setState({ mode: '2d', reason: 'choice' }))
+    await openAt('/')
+    expect(screen.getByText('The diagram here is a real merge playing on a loop.')).toBeTruthy()
+    act(() => useViewModeStore.setState({ mode: '3d', reason: 'choice' }))
+    expect(screen.getByText(/Drag it to look around/)).toBeTruthy()
   })
 })
 

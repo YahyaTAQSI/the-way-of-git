@@ -107,6 +107,15 @@ describe('the history graph', () => {
     expect(graph.refs.find(r => r.name === 'lonely')?.lane).toBe(orphan?.lane)
   })
 
+  it('gives every commit a lane, even one only a merge still points to', async () => {
+    const sandbox = await seedRepo()
+    await run(sandbox, 'git checkout -b side', 'echo "s" > s.txt', 'git add .', 'git commit -m s', 'git checkout main', 'echo "m" > m.txt', 'git add .', 'git commit -m m', 'git merge side', 'git branch -d side')
+    const graph = await buildGraph(sandbox)
+    const side = graph.commits.find(c => c.message === 's')
+    expect(Number.isInteger(side?.lane)).toBe(true)
+    expect(side?.lane).not.toBe(0)
+  })
+
   it('caps the number of colored lanes', async () => {
     const sandbox = await seedRepo()
     for (const name of ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'])
